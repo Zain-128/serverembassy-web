@@ -6,7 +6,7 @@ import { STORE_CONTACT } from "@/lib/constants/contact";
 import ContactForm from "./ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Power Line Devices",
+  title: "Contact Us",
   description:
     "Get in touch with Power Line Devices for enterprise IT hardware quotes, bulk orders, and technical inquiries.",
   alternates: { canonical: "/contact" },

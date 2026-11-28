@@ -5,6 +5,7 @@ import SiteShell from "@/components/SiteShell";
 import { getStoreSettings } from "@/lib/api/store";
 import { STORE_CONTACT } from "@/lib/constants/contact";
 import { getSiteUrl, websiteJsonLd } from "@/lib/seo";
+import { SITE_KEYWORDS } from "@/lib/seoKeywords";
 import "./globals.css";
 
 const figtree = Figtree({
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getStoreSettings().catch(() => null);
   const name = settings?.name ?? "Power Line Devices";
   const description =
-    "Enterprise IT hardware — servers, server hard drives, memory, power supplies, and network switches. New, used & certified refurbished, in stock and ready to ship.";
+    "Enterprise IT hardware from Cisco, Dell, HPE, Juniper & Supermicro: servers, server memory, hard drives, switches, firewalls & optics. New & certified refurbished.";
   const siteUrl = getSiteUrl();
   return {
     metadataBase: new URL(siteUrl),
@@ -30,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${name}`,
     },
     description,
+    keywords: SITE_KEYWORDS,
     icons: { icon: "/favicon.jpg" },
     alternates: { canonical: "/" },
     openGraph: {

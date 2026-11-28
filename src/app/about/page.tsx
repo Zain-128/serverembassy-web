@@ -5,7 +5,7 @@ import { getStoreSettings } from "@/lib/api/store";
 import { STORE_CONTACT } from "@/lib/constants/contact";
 
 export const metadata: Metadata = {
-  title: `About Us | ${STORE_CONTACT.companyName}`,
+  title: "About Us",
   description:
     "Learn about Power Line Devices — trusted enterprise IT hardware supplier sourcing servers, networking, and storage.",
   alternates: { canonical: "/about" },

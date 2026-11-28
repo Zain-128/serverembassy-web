@@ -51,6 +51,7 @@ const serviceTabs = [
   { label: "BUY BACK", href: "/contact?subject=Asset+Buyback" },
   { label: "MAINTENANCE", href: "/contact?subject=Hardware+Maintenance" },
   { label: "ITAD", href: "/contact?subject=ITAD+Services" },
+  { label: "BLOG", href: "/blog" },
 ];
 
 type NavSubItem = {
@@ -175,9 +176,11 @@ export default function Header() {
   const activeTab =
     pathname.startsWith("/shop") || pathname.startsWith("/product") || pathname === "/"
       ? "HARDWARE"
-      : pathname.startsWith("/contact")
-        ? "COLOCATION"
-        : "HARDWARE";
+      : pathname.startsWith("/blog")
+        ? "BLOG"
+        : pathname.startsWith("/contact")
+          ? "COLOCATION"
+          : "HARDWARE";
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import ShopCatalog from "@/components/ShopCatalog";
 import { ProductGridSkeleton } from "@/components/Skeleton";
 import { getCategoryBySlug, getProducts } from "@/lib/api/store";
 import { breadcrumbJsonLd } from "@/lib/seo";
+import { categoryFallbackMeta, categorySeo } from "@/lib/seoKeywords";
 
 export const dynamic = "force-dynamic";
 
@@ -17,15 +18,17 @@ export async function generateMetadata({
   const cat = await getCategoryBySlug(category).catch(() => null);
   if (!cat) return {};
 
-  const description =
-    cat.description?.trim() ||
-    `Shop ${cat.name} — new, used & certified refurbished enterprise IT hardware in stock and ready to ship.`;
+  const seo = categorySeo(cat.slug);
+  const fallback = categoryFallbackMeta(cat.name);
+  const title = seo?.title ?? fallback.title;
+  const description = seo?.description ?? (cat.description?.trim() || fallback.description);
 
   return {
-    title: cat.name,
+    title,
     description,
+    ...(seo ? { keywords: seo.keywords } : {}),
     alternates: { canonical: `/shop/${cat.slug}` },
-    openGraph: { type: "website", title: cat.name, description },
+    openGraph: { type: "website", title, description },
   };
 }
 
@@ -70,7 +73,7 @@ export default async function CategoryPage({
         <ShopCatalog
           categorySlug={cat.slug}
           title={cat.name}
-          description={cat.description}
+          description={cat.description?.trim() || categorySeo(cat.slug)?.intro}
           initialData={initialData}
         />
       </Suspense>

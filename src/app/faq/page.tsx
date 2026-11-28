@@ -5,7 +5,7 @@ import { STORE_CONTACT } from "@/lib/constants/contact";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: `Frequently Asked Questions | ${STORE_CONTACT.companyName}`,
+  title: "Frequently Asked Questions",
   description:
     "Common questions and answers regarding orders, shipping, payment methods, warranty, and returns at Power Line Devices.",
   alternates: { canonical: "/faq" },

@@ -20,6 +20,7 @@ const FALLBACK_NAV = [
   { href: "/shop?q=network", label: "Networking" },
   { href: "/shop?q=component", label: "Components" },
   { href: "/contact", label: "Maintenance" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -35,6 +36,7 @@ export default function Footer() {
     if (!cats.length) return FALLBACK_NAV;
     return [
       ...cats.map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
+      { href: "/blog", label: "Blog" },
       { href: "/contact", label: "Contact" },
     ];
   }, [tree]);

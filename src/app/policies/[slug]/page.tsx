@@ -17,7 +17,7 @@ export async function generateMetadata({
   const title = page?.title || FALLBACK_POLICIES[slug]?.title;
   if (!title) return {};
   return {
-    title: `${title} | ${STORE_CONTACT.companyName}`,
+    title,
     alternates: { canonical: `/policies/${slug}` },
   };
 }
