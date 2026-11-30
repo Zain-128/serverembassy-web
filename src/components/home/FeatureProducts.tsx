@@ -1,11 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import type { Category, Product } from "@/types/store";
-import AddToCartButton from "@/components/AddToCartButton";
-import { formatMoney } from "@/lib/format";
+import ProductCard from "@/components/ProductCard";
 import { useGetProductsQuery } from "@/store/storeApi";
 
 const FIGMA_TABS = [
@@ -16,119 +13,6 @@ const FIGMA_TABS = [
   { slug: "server-memory", name: "SERVER MEMORY" },
   { slug: "network-switches", name: "NETWORK SWITCHES" },
 ];
-
-const FEATURE_CARD_IMAGES = [
-  "/images/home/feature-gpu-evga.png",
-  "/images/home/feature-gpu-evga1.png",
-  "/images/home/feature-gpu-rog.png",
-  "/images/home/feature-gpu-zotac.png",
-];
-
-function FeatureCard({
-  product,
-  index = 0,
-  theme = "dark",
-}: {
-  product: Product;
-  index?: number;
-  theme?: "dark" | "light";
-}) {
-  const isLight = theme === "light";
-  const imageUrl =
-    product.image ||
-    product.images?.find((img) => img.isPrimary)?.url ||
-    product.images?.[0]?.url ||
-    FEATURE_CARD_IMAGES[index % FEATURE_CARD_IMAGES.length];
-
-  const comparePrice =
-    product.compareAtPrice && product.compareAtPrice > product.price
-      ? product.compareAtPrice
-      : null;
-  const salePrice = product.price ?? 109.0;
-  const inStock = product.stock > 0;
-
-  return (
-    <article className="group flex flex-col">
-      {/* White Image Box */}
-      <div
-        className={`relative block aspect-square w-full overflow-hidden rounded-2xl bg-white p-3.5 sm:p-4 transition-all duration-300 hover:shadow-xl ${
-          isLight
-            ? "border border-gray-100 shadow-sm"
-            : "shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
-        }`}
-      >
-        {/* Top-left: "In Stock" / "Out of Stock" badge - positioned relative z-20 so image never covers it */}
-        <div className="relative z-20">
-          <span
-            className={`inline-block text-[12px] sm:text-[13px] font-semibold leading-tight ${
-              inStock ? "text-[#0066ff]" : "text-[#e52e2e]"
-            }`}
-          >
-            {inStock ? "In Stock" : "Out of Stock"}
-          </span>
-        </div>
-
-        {/* Centered Product Image - Starts below badge with z-10 */}
-        <Link
-          href={`/product/${product.slug}`}
-          className="absolute inset-x-3.5 sm:inset-x-4 top-9 bottom-3.5 sm:bottom-4 z-10 flex items-center justify-center pointer-events-auto"
-        >
-          <div className="relative h-full w-full">
-            <Image
-              src={imageUrl}
-              alt={product.title || "Product Image"}
-              fill
-              sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-contain transition-transform duration-300 group-hover:scale-105"
-            />
-          </div>
-        </Link>
-      </div>
-
-      {/* Product Title */}
-      <h3
-        className={`mt-3.5 block font-sans text-[13px] sm:text-[14px] font-normal leading-[1.3] transition-colors duration-200 line-clamp-3 min-h-[3.9em] ${
-          isLight
-            ? "text-[#0b1220] hover:text-[#0066ff]"
-            : "text-white hover:text-[#38bdf8]"
-        }`}
-      >
-        <Link href={`/product/${product.slug}`}>
-          {product.title}
-        </Link>
-      </h3>
-
-      {/* Price row */}
-      <div className="mt-2.5 flex items-baseline gap-2.5">
-        {comparePrice && comparePrice > salePrice ? (
-          <span
-            className={`text-[13px] sm:text-[14px] line-through font-normal ${
-              isLight ? "text-slate-400" : "text-white/70"
-            }`}
-          >
-            {formatMoney(comparePrice)}
-          </span>
-        ) : null}
-        <span
-          className={`text-[15px] sm:text-[16px] font-bold ${
-            isLight ? "text-emerald-600" : "text-[#00cc00]"
-          }`}
-        >
-          {formatMoney(salePrice)}
-        </span>
-      </div>
-
-      {/* ADD TO CART Button */}
-      <div className="mt-3.5 w-full">
-        <AddToCartButton
-          productId={product.id}
-          label="ADD TO CART"
-          className="w-full rounded-[6px] bg-gradient-to-b from-[#0066ff] to-[#0048ba] py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_4px_16px_rgba(0,102,255,0.4)] transition-all duration-200 hover:brightness-110 active:scale-[0.99]"
-        />
-      </div>
-    </article>
-  );
-}
 
 export default function FeatureProducts({
   fallbackProducts = [],
@@ -210,16 +94,11 @@ export default function FeatureProducts({
         </div>
 
         {/* 4-column Product Grid */}
-        <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 transition-opacity duration-300 ${
+        <div className={`grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 transition-opacity duration-300 ${
           isFetching ? "opacity-60" : "opacity-100"
         }`}>
           {displayProducts.map((product, i) => (
-            <FeatureCard
-              key={`${product.id}-${i}`}
-              product={product}
-              index={i}
-              theme={theme}
-            />
+            <ProductCard key={`${product.id}-${i}`} product={product} />
           ))}
         </div>
       </div>

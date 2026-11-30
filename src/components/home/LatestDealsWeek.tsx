@@ -1,14 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import type { Product } from "@/types/store";
-import ProductVisual from "@/components/ProductVisual";
-import AddToCartButton from "@/components/AddToCartButton";
-import { formatMoney } from "@/lib/format";
-import { Heart } from "lucide-react";
-import { useWishlist } from "@/lib/wishlist";
+import ProductCard from "@/components/ProductCard";
 
 function endOfWeekUtc(): Date {
   const now = new Date();
@@ -51,103 +45,6 @@ function useCountdown(targetIso: string | null) {
 
 import { useGetProductsQuery } from "@/store/storeApi";
 
-const DEAL_IMAGES = [
-  "/images/home/deal-speakers.png",
-  "/images/home/deal-hdd.png",
-  "/images/home/deal-psu.png",
-  "/images/home/deal-network-1.png",
-  "/images/home/deal-powerline.png",
-  "/images/home/deal-network-2.png",
-];
-
-function DealCard({
-  product,
-  index = 0,
-  theme = "dark",
-}: {
-  product: Product;
-  index?: number;
-  theme?: "dark" | "light";
-}) {
-  const isLight = theme === "light";
-  const icon = product.category?.slug?.includes("drive") ? "hdd" : "network";
-  const compare =
-    product.compareAtPrice && product.compareAtPrice > product.price
-      ? product.compareAtPrice
-      : null;
-  const inStock = product.stock > 0;
-  
-  const imageUrl =
-    product.image ||
-    product.images?.find((img) => img.isPrimary)?.url ||
-    product.images?.[0]?.url ||
-    DEAL_IMAGES[index % DEAL_IMAGES.length];
-
-  const { isWishlisted, toggle } = useWishlist();
-  const favorited = isWishlisted(product.id);
-
-  return (
-    <article className="group relative flex min-w-[180px] flex-1 flex-col sm:min-w-0">
-      <div className="mb-2 flex items-center justify-between">
-        <p className={`text-xs font-semibold ${inStock ? "text-[#0066ff]" : "text-sale"}`}>
-          {inStock ? "In Stock" : "Out of Stock"}
-        </p>
-        <button
-          type="button"
-          onClick={() => toggle(product.id, product.title)}
-          aria-label={favorited ? "Remove from wishlist" : "Add to wishlist"}
-          title={favorited ? "Remove from wishlist" : "Add to wishlist"}
-          className="text-slate-400 transition hover:scale-110 hover:text-red-500"
-        >
-          <Heart size={16} strokeWidth={2} className={favorited ? "fill-red-500 text-red-500" : ""} />
-        </button>
-      </div>
-      <Link
-        href={`/product/${product.slug}`}
-        className={`block overflow-hidden rounded-xl bg-white p-2 transition hover:scale-[1.03] group-hover:shadow-md ${
-          isLight ? "border border-gray-100 shadow-sm" : "shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
-        }`}
-      >
-        <div className="aspect-[4/3] relative overflow-hidden rounded-lg flex items-center justify-center">
-          {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={product.title}
-              fill
-              sizes="(min-width: 1024px) 16vw, 33vw"
-              className="object-contain p-1"
-            />
-          ) : (
-            <ProductVisual product={product} icon={icon} className="h-full" />
-          )}
-        </div>
-      </Link>
-      <Link
-        href={`/product/${product.slug}`}
-        className={`mt-3 line-clamp-2 min-h-[2.6rem] text-sm font-medium leading-snug transition hover:text-brand ${
-          isLight ? "text-[#0b1220]" : "text-white"
-        }`}
-      >
-        {product.title}
-      </Link>
-      <div className="mt-2 flex flex-wrap items-baseline gap-2">
-        {compare ? (
-          <span className={`text-sm line-through ${isLight ? "text-slate-400" : "text-white/55"}`}>
-            {formatMoney(compare)}
-          </span>
-        ) : null}
-        <span className={`text-base font-bold ${isLight ? "text-emerald-600" : "text-[#00d632]"}`}>
-          {formatMoney(product.price)}
-        </span>
-      </div>
-      <AddToCartButton
-        productId={product.id}
-        label="ADD TO CART"
-        className="mt-4 w-full rounded-md bg-gradient-to-b from-[#0066ff] to-[#004dc0] px-3 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-white shadow-[0_8px_20px_rgba(0,102,255,0.35)] transition hover:brightness-110 disabled:opacity-50"
-      />
-    </article>
-  );
-}
 
 export default function LatestDealsWeek({
   products = [],
@@ -192,9 +89,11 @@ export default function LatestDealsWeek({
           </div>
         </div>
 
-        <div className="flex gap-5 overflow-x-auto pb-2 lg:grid lg:grid-cols-6 lg:overflow-visible lg:pb-0">
-          {list.map((product, i) => (
-            <DealCard key={product.id} product={product} index={i} theme={theme} />
+        <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:grid lg:grid-cols-6 lg:overflow-visible lg:px-0 lg:pb-0">
+          {list.map((product) => (
+            <div key={product.id} className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
+              <ProductCard product={product} compact />
+            </div>
           ))}
         </div>
       </div>

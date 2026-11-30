@@ -6,6 +6,7 @@ import ProductVisual from "@/components/ProductVisual";
 import { useGetProductsQuery } from "@/store/storeApi";
 
 import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 
 const CATEGORY_IMAGES: Record<string, string> = {
   "network-switches": "/images/categories/network-switches.webp",
@@ -63,45 +64,39 @@ function CategoryTile({ category, theme = "dark" }: { category: Category; theme?
       : null);
 
   return (
-    <Link href={`/shop/${category.slug}`} className="group block text-center">
-      <div
-        className={`overflow-hidden rounded-xl bg-white p-3 sm:p-4 transition group-hover:scale-[1.03] group-hover:shadow-md ${
-          isLight ? "border border-gray-100 shadow-sm" : "shadow-[0_4px_20px_rgba(0,0,0,0.5)]"
-        }`}
-      >
-        <div className="aspect-square relative overflow-hidden rounded-lg flex items-center justify-center">
-          {imageSrc ? (
-            <Image
-              src={imageSrc}
-              alt={category.name}
-              width={382}
-              height={382}
-              className="h-full w-full object-cover rounded-xl transition-transform duration-300 group-hover:scale-105"
-            />
-          ) : product ? (
-            <ProductVisual product={product} icon={icon} className="h-full" />
-          ) : (
-            <div
-              className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-soft to-white"
-              aria-hidden
-            >
-              <span className="font-display text-3xl font-bold text-brand/40">
-                {category.name.slice(0, 1)}
-              </span>
-            </div>
-          )}
+    <Link
+      href={`/shop/${category.slug}`}
+      className={`group relative block aspect-[4/5] overflow-hidden rounded-2xl ring-1 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_24px_50px_-20px_rgba(0,102,255,0.5)] ${
+        isLight ? "bg-[#eef3fa] ring-[#e3eaf5]" : "bg-[#0b1220] ring-white/10"
+      }`}
+    >
+      {imageSrc ? (
+        <Image
+          src={imageSrc}
+          alt={category.name}
+          fill
+          sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        />
+      ) : product ? (
+        <div className="absolute inset-0 bg-white p-6">
+          <ProductVisual product={product} icon={icon} className="h-full" />
         </div>
+      ) : (
+        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-[#0a1d45] to-[#0066ff]" aria-hidden>
+          <span className="font-display text-5xl font-black text-white/25">{category.name.slice(0, 1)}</span>
+        </div>
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#030816]/90 via-[#030816]/25 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 sm:p-4">
+        <div className="min-w-0">
+          <p className="line-clamp-2 text-sm font-bold uppercase leading-tight tracking-[0.04em] text-white">{category.name}</p>
+          <p className="mt-1 text-[11px] font-medium text-white/65">{data?.total ? `${data.total.toLocaleString()} items` : "Explore"}</p>
+        </div>
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition-all duration-300 group-hover:bg-[#0066ff] group-hover:ring-[#0066ff]">
+          <ArrowUpRight size={15} />
+        </span>
       </div>
-      <p
-        className={`mt-3 text-sm font-semibold uppercase tracking-[0.06em] transition group-hover:text-brand ${
-          isLight ? "text-[#0b1220]" : "text-white"
-        }`}
-      >
-        {category.name}
-      </p>
-      <p className={`mt-1 text-xs ${isLight ? "text-slate-500" : "text-white/45"}`}>
-        {data?.total ? `${data.total} Items` : "Explore Catalog"}
-      </p>
     </Link>
   );
 }
@@ -132,7 +127,7 @@ export default function GoodCategories({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {list.map((cat) => (
             <CategoryTile key={cat.id} category={cat} theme={theme} />
           ))}

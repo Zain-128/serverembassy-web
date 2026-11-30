@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { MotionValue } from "motion/react";
 import { activePartAt, TEARDOWN_WINDOW, type TeardownPart } from "@/lib/teardown";
@@ -14,8 +14,9 @@ import { activePartAt, TEARDOWN_WINDOW, type TeardownPart } from "@/lib/teardown
  */
 
 const BLUE = "#0066ff";
-const NAVY = "#0f2346";
-const STEEL = "#2a3a55";
+// Brushed-steel chassis so the server reads clearly on the navy background.
+const NAVY = "#8796ad";
+const STEEL = "#5d6b82";
 
 
 const OFFSET: Record<TeardownPart, [number, number, number]> = {
@@ -60,7 +61,7 @@ function Part({
     const on = activePartAt(p) === part;
     glow.current.forEach((m) => {
       if (!m) return;
-      m.emissiveIntensity = THREE.MathUtils.damp(m.emissiveIntensity, on ? 0.9 : 0, 6, delta);
+      m.emissiveIntensity = THREE.MathUtils.damp(m.emissiveIntensity, on ? 1.4 : 0, 6, delta);
     });
   });
 
@@ -95,7 +96,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
   });
 
   return (
-    <group ref={root} position={[0, -0.35, 0]}>
+    <group ref={root} position={[0, -0.15, 0]} scale={0.92}>
       {/* chassis tray */}
       <RoundedBox args={[3.4, 0.08, 2.6]} radius={0.02} position={[0, -0.32, 0]}>
         <meshStandardMaterial color={NAVY} metalness={0.85} roughness={0.3} />
@@ -109,13 +110,13 @@ function Server({ progress }: { progress: MotionValue<number> }) {
       {/* motherboard */}
       <mesh position={[-0.15, -0.26, -0.15]}>
         <boxGeometry args={[2.6, 0.03, 1.9]} />
-        <meshStandardMaterial color="#0b3b2e" metalness={0.2} roughness={0.7} />
+        <meshStandardMaterial color="#13795b" metalness={0.25} roughness={0.55} />
       </mesh>
       {/* fan wall */}
       {Array.from({ length: 5 }).map((_, i) => (
         <mesh key={i} position={[-1.2 + i * 0.6, -0.08, 0.55]}>
           <boxGeometry args={[0.5, 0.42, 0.18]} />
-          <meshStandardMaterial color="#111c30" metalness={0.5} roughness={0.5} />
+          <meshStandardMaterial color="#1c2638" metalness={0.6} roughness={0.45} />
         </mesh>
       ))}
 
@@ -123,7 +124,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
         {(glow) => (
           <mesh position={[0, 0.2, 0]}>
             <boxGeometry args={[3.4, 0.04, 2.6]} />
-            {glowMat(glow, "#1a3a6b", { metalness: 0.9, roughness: 0.25 })}
+            {glowMat(glow, "#a9b6c9", { metalness: 0.9, roughness: 0.28 })}
           </mesh>
         )}
       </Part>
@@ -157,7 +158,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
               [0, 1, 2].map((i) => (
                 <mesh key={`${start}-${i}`} position={[start + i * 0.09, -0.12, -0.35]}>
                   <boxGeometry args={[0.03, 0.26, 0.95]} />
-                  {glowMat(glow, "#14304f")}
+                  {glowMat(glow, "#1d2a44", { metalness: 0.4, roughness: 0.4 })}
                 </mesh>
               )),
             )}
@@ -182,7 +183,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
         {(glow) => (
           <mesh position={[-1.25, -0.08, -0.95]} rotation={[0, 0, Math.PI / 2]}>
             <boxGeometry args={[0.36, 0.03, 0.6]} />
-            {glowMat(glow, "#0e4a3a")}
+            {glowMat(glow, "#17845f")}
           </mesh>
         )}
       </Part>
@@ -191,7 +192,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
         {(glow) => (
           <mesh position={[0.45, -0.08, -0.95]} rotation={[0, 0, Math.PI / 2]}>
             <boxGeometry args={[0.36, 0.03, 0.55]} />
-            {glowMat(glow, "#123a63")}
+            {glowMat(glow, "#1f5fa8")}
           </mesh>
         )}
       </Part>
@@ -216,14 +217,22 @@ export default function ServerTeardown({ progress }: { progress: MotionValue<num
   return (
     <Canvas
       dpr={[1, 1.6]}
-      camera={{ position: [0, 2.6, 6.2], fov: 38 }}
+      camera={{ position: [0, 3.1, 7.4], fov: 36 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ pointerEvents: "none" }}
     >
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[4, 6, 5]} intensity={1.6} />
-      <pointLight position={[-4, 2, 3]} intensity={16} color={BLUE} distance={14} />
+      <ambientLight intensity={0.7} />
+      <hemisphereLight args={["#cfe0ff", "#0b1530", 0.9]} />
+      <directionalLight position={[4, 7, 5]} intensity={2.2} />
+      <pointLight position={[-4, 2, 3]} intensity={18} color={BLUE} distance={14} />
       <pointLight position={[4, 1, -3]} intensity={8} color="#ffcc00" distance={10} />
+      <ContactShadows position={[0, -0.72, 0]} opacity={0.55} scale={9} blur={2.8} far={3} color="#000814" />
+      {/* Studio reflections from light panels; no HDR download. */}
+      <Environment resolution={256}>
+        <Lightformer form="rect" intensity={2.5} position={[0, 5, 2]} scale={[10, 2, 1]} />
+        <Lightformer form="rect" intensity={1.6} color={BLUE} position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
+        <Lightformer form="rect" intensity={1} color="#ffcc00" position={[5, 0, 0]} rotation-y={-Math.PI / 2} scale={[4, 1.5, 1]} />
+      </Environment>
       <Server progress={progress} />
     </Canvas>
   );

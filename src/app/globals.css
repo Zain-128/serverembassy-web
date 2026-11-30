@@ -716,3 +716,11 @@ button {
     scroll-behavior: auto !important;
   }
 }
+/* Horizontal scrollers that keep native scrolling without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
