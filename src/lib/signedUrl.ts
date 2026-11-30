@@ -107,8 +107,8 @@ export function verifySignedUrl(
     });
 
     return { valid: true, expired: false, pathname, params };
-  } catch (err: any) {
-    return { valid: false, expired: false, error: err.message || "Verification failed" };
+  } catch (err) {
+    return { valid: false, expired: false, error: (err instanceof Error && err.message) || "Verification failed" };
   }
 }
 

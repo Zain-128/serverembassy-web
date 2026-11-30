@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
@@ -43,6 +43,8 @@ import { useWishlist } from "@/lib/wishlist";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppSelector } from "@/store";
 import { formatMoney } from "@/lib/format";
+
+const noSubscribe = () => () => {};
 
 const serviceTabs = [
   { label: "HARDWARE", href: "/shop" },
@@ -181,11 +183,8 @@ export default function Header() {
         : pathname.startsWith("/contact")
           ? "COLOCATION"
           : "HARDWARE";
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // false during SSR and hydration, true afterwards (localStorage is browser-only).
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   const hasLocalToken =
     typeof window !== "undefined" ? Boolean(localStorage.getItem("se-customer-token")) : false;
