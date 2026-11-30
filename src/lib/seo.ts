@@ -155,3 +155,44 @@ export function faqJsonLd(items: Array<{ question: string; answer: string }>) {
     })),
   };
 }
+
+export function blogPostingJsonLd(post: {
+  slug: string;
+  title: string;
+  description: string;
+  image: string;
+  datePublished: string;
+  dateModified?: string;
+  keywords: string[];
+  brands: string[];
+  topic: string;
+  wordCount: number;
+  author: string;
+}) {
+  const url = absoluteUrl(`/blog/${post.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    url,
+    headline: post.title.slice(0, 110),
+    description: post.description,
+    image: [absoluteUrl(post.image)],
+    datePublished: post.datePublished,
+    dateModified: post.dateModified ?? post.datePublished,
+    articleSection: post.topic,
+    keywords: post.keywords.join(", "),
+    wordCount: post.wordCount,
+    inLanguage: "en-US",
+    about: post.brands.map((name) => ({ "@type": "Brand", name })),
+    author: { "@type": "Organization", name: post.author, url: getSiteUrl() },
+    publisher: {
+      "@type": "Organization",
+      name: "Power Line Devices",
+      url: getSiteUrl(),
+      logo: { "@type": "ImageObject", url: absoluteUrl("/favicon.jpg") },
+    },
+    isPartOf: { "@id": `${getSiteUrl()}/#website` },
+  };
+}

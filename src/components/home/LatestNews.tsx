@@ -4,29 +4,31 @@ import Link from "next/link";
 
 import Image from "next/image";
 
+// Latest three guides from /blog (kept as a small static list so this client
+// component doesn't pull every post body into the homepage bundle).
 const posts = [
   {
-    date: "27, Jun 2026",
-    title: "MAXIMIZED ROI: THE CASE FOR CERTIFIED REFURBISHED ENTERPRISE SERVERS",
+    date: "Nov 29, 2026",
+    title: "SERVER MEMORY PRICES IN 2026: A DDR4 AND DDR5 RDIMM BUYING GUIDE",
     excerpt:
-      "Discover how data centers save up to 60% on infrastructure by upgrading with fully tested, OEM-certified server hardware.",
-    href: "/shop",
+      "AI data centers are soaking up DRAM supply. How to choose, match and source DDR4 and DDR5 RDIMMs for Dell PowerEdge and HPE ProLiant servers.",
+    href: "/blog/server-memory-prices-2026-ddr4-ddr5-guide",
     image: "/images/home/news-circuit.png",
   },
   {
-    date: "14, Aug 2026",
-    title: "UNDERSTANDING SAS VS. SATA DRIVES FOR ENTERPRISE STORAGE ARRAYS",
+    date: "Nov 29, 2026",
+    title: "THE 2026 ENTERPRISE HARD DRIVE SHORTAGE: HOW TO SOURCE SAS AND SATA DRIVES",
     excerpt:
-      "Compare throughput, reliability, and cost factors to choose the right storage technology for your mission-critical deployment.",
-    href: "/shop",
+      "Seagate and Western Digital say 2026 output is largely committed. How to keep servers and arrays stocked with the right enterprise drives.",
+    href: "/blog/enterprise-hard-drive-shortage-2026",
     image: "/images/home/news-table.png",
   },
   {
-    date: "05, Oct 2026",
-    title: "TOP HARDWARE UPGRADES TO BOOST DATA CENTER PERFORMANCE IN 2026",
+    date: "Nov 29, 2026",
+    title: "CISCO ASA 5500-X END OF LIFE: FIREPOWER, FORTIGATE OR SPARES?",
     excerpt:
-      "Explore key memory, network adapter, and power redundancy upgrades to optimize uptime and workload capacity.",
-    href: "/shop",
+      "What ASA end of life means for your firewalls, and how to plan the move to Firepower, Secure Firewall or FortiGate.",
+    href: "/blog/cisco-asa-end-of-life-firewall-migration",
     image: "/images/home/news-motherboard.png",
   },
 ];

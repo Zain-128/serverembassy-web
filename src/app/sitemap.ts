@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
+import { getAllPosts } from "@/lib/blog";
 import { flattenCategories } from "@/lib/nav";
 import {
   getProductSitemapCount,
@@ -50,6 +51,7 @@ export default async function sitemap({
       { path: "/about", priority: 0.5 },
       { path: "/contact", priority: 0.5 },
       { path: "/faq", priority: 0.4 },
+      { path: "/blog", priority: 0.6 },
     ];
     const policyEntries: { path: string; priority: number }[] = [
       { path: "/policies/privacy-policy", priority: 0.3 },
@@ -67,6 +69,12 @@ export default async function sitemap({
         url: absoluteUrl(path),
         changeFrequency: "yearly" as const,
         priority,
+      })),
+      ...getAllPosts().map((p) => ({
+        url: absoluteUrl(`/blog/${p.slug}`),
+        lastModified: new Date(`${p.dateModified ?? p.datePublished}T00:00:00Z`).toISOString(),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
       })),
       ...categories.map((c) => ({
         url: absoluteUrl(`/shop/${encodeURIComponent(c.slug)}`),
