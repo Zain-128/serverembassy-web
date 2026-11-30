@@ -8,6 +8,9 @@ import PartsPromoBanner from "@/components/home/PartsPromoBanner";
 import FeatureProducts from "@/components/home/FeatureProducts";
 import GoodCategories from "@/components/home/GoodCategories";
 import StartCtaBand from "@/components/home/StartCtaBand";
+import InsideTheServer from "@/components/home/InsideTheServer";
+import ShippingSection from "@/components/home/ShippingSection";
+import ScrollReveal from "@/components/ScrollReveal";
 import {
   useGetBannersQuery,
   useGetBrandsQuery,
@@ -59,7 +62,9 @@ export default function HomePage() {
       />
 
       {/* 2.5 Promotional Grid Banners */}
-      <PromoBanners banners={banners} />
+      <ScrollReveal>
+        <PromoBanners banners={banners} />
+      </ScrollReveal>
 
       {/* 3. Latest Deals For This Week */}
       {dealsLoading ? (
@@ -67,24 +72,40 @@ export default function HomePage() {
           <div className="container-se h-64 animate-pulse rounded-xl bg-gray-200/50 dark:bg-white/5" />
         </section>
       ) : (
-        <LatestDealsWeek products={deals} theme={theme} />
+        <ScrollReveal>
+          <LatestDealsWeek products={deals} theme={theme} />
+        </ScrollReveal>
       )}
 
       {/* 4. Parts Promo Banner */}
-      <PartsPromoBanner theme={theme} />
+      <ScrollReveal>
+        <PartsPromoBanner theme={theme} />
+      </ScrollReveal>
 
       {/* 5. Feature Products */}
-      <FeatureProducts
-        categories={homepageCats}
-        fallbackProducts={featured}
-        theme={theme}
-      />
+      <ScrollReveal>
+        <FeatureProducts
+          categories={homepageCats}
+          fallbackProducts={featured}
+          theme={theme}
+        />
+      </ScrollReveal>
+
+      {/* 5.5 Scroll-driven 3D server teardown linking to part categories */}
+      <InsideTheServer />
 
       {/* 6. Good Categories */}
-      <GoodCategories categories={homepageCats} theme={theme} />
+      <ScrollReveal>
+        <GoodCategories categories={homepageCats} theme={theme} />
+      </ScrollReveal>
+
+      {/* 6.5 Shipping reach with 3D globe */}
+      <ShippingSection theme={theme} />
 
       {/* 7. Don't Know Where To Start ? CTA Band */}
-      <StartCtaBand theme={theme} />
+      <ScrollReveal>
+        <StartCtaBand theme={theme} />
+      </ScrollReveal>
     </div>
   );
 }

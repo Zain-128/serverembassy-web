@@ -5,7 +5,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Banner, Product } from "@/types/store";
+import dynamic from "next/dynamic";
 import { EASE } from "@/lib/motion";
+import { prefersLiteVisuals } from "@/lib/useNearViewport";
+import { useClientValue } from "@/lib/clientValue";
+
+const HeroBladeField = dynamic(() => import("@/components/3d/HeroBladeField"), { ssr: false });
 
 type Slide = {
   eyebrow: string;
@@ -71,6 +76,8 @@ export default function HeroCarousel({
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
+  // WebGL only on desktop-sized screens with motion allowed.
+  const show3d = useClientValue(() => window.innerWidth >= 768 && !prefersLiteVisuals(), false);
 
   useEffect(() => {
     if (paused || slides.length < 2) return;
@@ -82,7 +89,7 @@ export default function HeroCarousel({
 
   return (
     <section
-      className="relative isolation-auto min-h-[460px] sm:min-h-[500px] md:min-h-[540px] lg:min-h-[600px] xl:min-h-[650px] overflow-hidden bg-[#030816] text-white flex items-center justify-center"
+      className="relative isolation-auto min-h-[460px] sm:min-h-[500px] md:min-h-0 md:h-[max(480px,calc(100svh-var(--header-h,140px)))] overflow-hidden bg-[#030816] text-white flex items-center justify-center"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -99,6 +106,13 @@ export default function HeroCarousel({
         {/* Blue center radial glow matching Figma design */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_65%_at_50%_50%,rgba(0,102,255,0.48)_0%,rgba(3,8,22,0.92)_70%,#030816_100%)]" />
       </div>
+
+      {/* 1b. Interactive 3D layer: drifting server blades with cursor parallax */}
+      {show3d ? (
+        <div className="pointer-events-none absolute inset-0 z-[5] opacity-70 [mask-image:radial-gradient(ellipse_90%_80%_at_50%_50%,#000_55%,transparent_100%)]" aria-hidden>
+          <HeroBladeField />
+        </div>
+      ) : null}
 
       {/* 2. Left Visual: PC Tower & Server Tower anchored to bottom-left */}
       <div className="pointer-events-none absolute left-0 bottom-0 z-10 hidden md:block w-[240px] lg:w-[320px] xl:w-[400px] 2xl:w-[460px] h-[75%] lg:h-[84%] xl:h-[90%]">

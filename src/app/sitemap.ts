@@ -52,6 +52,9 @@ export default async function sitemap({
       { path: "/contact", priority: 0.5 },
       { path: "/faq", priority: 0.4 },
       { path: "/blog", priority: 0.6 },
+      { path: "/configurator", priority: 0.5 },
+      { path: "/b2b-procurement", priority: 0.5 },
+      { path: "/rma", priority: 0.3 },
     ];
     const policyEntries: { path: string; priority: number }[] = [
       { path: "/policies/privacy-policy", priority: 0.3 },

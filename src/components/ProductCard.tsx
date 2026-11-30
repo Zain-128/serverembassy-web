@@ -3,7 +3,9 @@
 import { useRef, type MouseEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Star, ArrowUpRight, Cpu, HardDrive, Server, Heart } from "lucide-react";
+import { Star, ArrowUpRight, Cpu, HardDrive, Server, Heart, Eye, GitCompareArrows } from "lucide-react";
+import { useShopTools } from "@/context/ShopToolsContext";
+import { useToast } from "@/components/Toast";
 import { discountPercent, formatMoney } from "@/lib/format";
 import type { Product } from "@/types/store";
 import Tilt3D from "@/components/3d/Tilt3D";
@@ -58,6 +60,9 @@ export default function ProductCard({ product }: { product: Product }) {
   const touch = useIsTouch();
   const { isWishlisted, toggle } = useWishlist();
   const favorited = isWishlisted(product.id);
+  const { openQuickView, toggleCompare, isComparing } = useShopTools();
+  const { toast } = useToast();
+  const comparing = isComparing(product.id);
 
   const imageUrl =
     product.image ||
@@ -111,6 +116,39 @@ export default function ProductCard({ product }: { product: Product }) {
               }`}
             />
           </button>
+
+          {/* quick view + compare, revealed on hover (always visible on touch) */}
+          <div className={`absolute right-3 top-12 z-20 flex flex-col gap-2 transition-all duration-300 ${touch ? "" : "translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"}`}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openQuickView(product);
+              }}
+              className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-slate-600 shadow-sm backdrop-blur-sm transition hover:scale-110 hover:bg-[#0066ff] hover:text-white"
+              aria-label="Quick view"
+              title="Quick view"
+            >
+              <Eye size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (toggleCompare(product) === "full") toast("You can compare up to 4 products.", "warning");
+              }}
+              className={`grid h-8 w-8 place-items-center rounded-full shadow-sm backdrop-blur-sm transition hover:scale-110 ${
+                comparing ? "bg-[#0066ff] text-white" : "bg-white/90 text-slate-600 hover:bg-[#0066ff] hover:text-white"
+              }`}
+              aria-label={comparing ? "Remove from compare" : "Add to compare"}
+              title={comparing ? "Remove from compare" : "Compare"}
+              aria-pressed={comparing}
+            >
+              <GitCompareArrows size={15} />
+            </button>
+          </div>
 
           <Link href={href} className="block">
             <div className="relative aspect-[4/3] w-full overflow-hidden p-3 flex items-center justify-center">

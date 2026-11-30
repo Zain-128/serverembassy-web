@@ -227,6 +227,9 @@ export default function Footer() {
               { href: "/policies/terms-of-service", label: "Terms of Service" },
               { href: "/policies/shipping", label: "Shipping" },
               { href: "/policies/returns", label: "Returns" },
+              { href: "/rma", label: "RMA Request" },
+              { href: "/configurator", label: "Server Configurator" },
+              { href: "/b2b-procurement", label: "B2B Procurement" },
             ].map((link) => (
               <Link key={link.href} href={link.href} className="transition hover:text-[#0066ff]">
                 {link.label}

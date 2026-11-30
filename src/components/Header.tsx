@@ -42,10 +42,13 @@ import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useTheme } from "@/context/ThemeContext";
 import { useAppSelector } from "@/store";
+import { useShopTools } from "@/context/ShopToolsContext";
 import { formatMoney } from "@/lib/format";
 
 const serviceTabs = [
   { label: "HARDWARE", href: "/shop" },
+  { label: "CONFIGURATOR", href: "/configurator" },
+  { label: "B2B", href: "/b2b-procurement" },
   { label: "COLOCATION", href: "/contact?subject=Colocation+Services" },
   { label: "FINANCING", href: "/contact?subject=Equipment+Financing" },
   { label: "BUY BACK", href: "/contact?subject=Asset+Buyback" },
@@ -159,6 +162,7 @@ export default function Header() {
   const [mobileSubmenuOpen, setMobileSubmenuOpen] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { setSearchOpen: openSearchPalette } = useShopTools();
   const [openMega, setOpenMega] = useState<string | null>(null);
   const dropTimer = useRef<NodeJS.Timeout | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -223,9 +227,22 @@ export default function Header() {
 
   const isLight = theme === "light";
 
+  // Publish the header's height as --header-h so full-screen sections (the hero) can fit below it.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const sync = () => document.documentElement.style.setProperty("--header-h", `${el.offsetHeight}px`);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <>
       <header
+        ref={headerRef}
         className={`sticky top-0 z-40 transition-all duration-300 ${
           isLight ? "bg-white" : "bg-[#000000]"
         } ${scrolled ? "shadow-md" : ""}`}
@@ -498,8 +515,9 @@ export default function Header() {
                 className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center transition ${
                   !isLight ? "text-white hover:text-[#0066ff]" : "text-[#0b1220] hover:text-[#0066ff]"
                 }`}
-                aria-label="Search"
-                onClick={() => setSearchOpen((v) => !v)}
+                aria-label="Search (Ctrl+K)"
+                title="Search (Ctrl+K)"
+                onClick={() => openSearchPalette(true)}
               >
                 <Search size={19} className="stroke-[2.2]" />
               </button>
