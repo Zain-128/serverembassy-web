@@ -7,6 +7,26 @@ import { breadcrumbJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
+// Meta descriptions per policy; wording follows the policy text below.
+const POLICY_DESCRIPTIONS: Record<string, string> = {
+  shipping:
+    "Power Line Devices shipping policy: in-stock orders are processed within 1–2 business days, free ground shipping on qualifying US orders over $199, and international shipping on request.",
+  returns:
+    "Return enterprise IT hardware within 30 days of delivery. Get an RMA number before shipping; certified refurbished items carry a 30-day replacement warranty.",
+  "terms-of-service":
+    "Terms of Service for buying enterprise servers, storage and networking hardware from Power Line Devices: orders, quotes, pricing, payment and liability.",
+  terms:
+    "Terms of Service for buying enterprise servers, storage and networking hardware from Power Line Devices: orders, quotes, pricing, payment and liability.",
+  "privacy-policy":
+    "How Power Line Devices collects, uses and protects customer and order information. We do not sell, rent or trade your personal information.",
+};
+
+/** First sentences of a policy body, trimmed to a meta-description length. */
+function summarize(body: string) {
+  const text = body.replace(/^#+\s.*$/gm, "").replace(/^-\s/gm, "").replace(/\s+/g, " ").trim();
+  return text.length > 155 ? `${text.slice(0, 152).replace(/\s+\S*$/, "")}…` : text;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -16,8 +36,10 @@ export async function generateMetadata({
   const page = await getCmsPageBySlug(slug).catch(() => null);
   const title = page?.title || FALLBACK_POLICIES[slug]?.title;
   if (!title) return {};
+  const body = page?.body || FALLBACK_POLICIES[slug]?.body || "";
   return {
     title,
+    description: POLICY_DESCRIPTIONS[slug] ?? (body ? summarize(body) : undefined),
     alternates: { canonical: `/policies/${slug}` },
   };
 }
