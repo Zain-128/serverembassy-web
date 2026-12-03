@@ -20,10 +20,10 @@ const STEEL = "#5d6b82";
 
 
 const OFFSET: Record<TeardownPart, [number, number, number]> = {
-  lid: [0, 1.9, -0.4],
-  cpu: [0, 1.15, 0],
-  memory: [0, 0.9, 0],
-  drives: [0, 0, 1.6],
+  lid: [0, 1.55, -0.5],
+  cpu: [0, 0.8, 0],
+  memory: [0, 0.55, 0],
+  drives: [0, 0, 0.95],
   raid: [-1.3, 0.7, 0],
   nic: [1.4, 0.6, -0.3],
   psu: [1.6, 0, -0.8],
@@ -96,7 +96,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
   });
 
   return (
-    <group ref={root} position={[0, -0.15, 0]} scale={0.92}>
+    <group ref={root} position={[0, -0.35, 0]} scale={0.84}>
       {/* chassis tray */}
       <RoundedBox args={[3.4, 0.08, 2.6]} radius={0.02} position={[0, -0.32, 0]}>
         <meshStandardMaterial color={NAVY} metalness={0.85} roughness={0.3} />

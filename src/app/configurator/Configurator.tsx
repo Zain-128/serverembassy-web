@@ -94,7 +94,7 @@ export default function Configurator() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "0px 0px -10% 0px" }}
               transition={{ duration: 0.5, ease: EASE }}
-              className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
+              className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6"
             >
               <legend className="sr-only">{step.title}</legend>
               <div className="flex items-center gap-3">
@@ -102,8 +102,8 @@ export default function Configurator() {
                   {picks[step.id] ? <Check size={18} /> : <Icon size={18} />}
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">Step {i + 1}</p>
-                  <h2 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[#0b1220]">{step.title}</h2>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Step {i + 1}</p>
+                  <h2 className="font-display text-base font-bold uppercase tracking-[0.04em] text-navy">{step.title}</h2>
                 </div>
               </div>
               <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
@@ -116,11 +116,11 @@ export default function Configurator() {
                       onClick={() => setPicks((p) => ({ ...p, [step.id]: opt }))}
                       aria-pressed={on}
                       className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
-                        on ? "border-[#0066ff] bg-[#0066ff]/[0.06] text-[#0066ff] ring-2 ring-[#0066ff]/20" : "border-gray-200 hover:border-[#0066ff]/50"
+                        on ? "border-[#0066ff] bg-[#0066ff]/[0.06] text-[#0066ff] ring-2 ring-[#0066ff]/20" : "border-line hover:border-[#0066ff]/50"
                       }`}
                     >
                       {opt}
-                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${on ? "border-[#0066ff] bg-[#0066ff] text-white" : "border-gray-300"}`}>
+                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${on ? "border-[#0066ff] bg-[#0066ff] text-white" : "border-muted/50"}`}>
                         {on ? <Check size={12} /> : null}
                       </span>
                     </button>
@@ -174,7 +174,7 @@ export default function Configurator() {
               </div>
             </div>
           </div>
-          <div className="space-y-4 bg-white p-6 text-[#0b1220]">
+          <div className="space-y-4 bg-white p-6 text-navy">
             <TextField label="Full name" name="name" required autoComplete="name" />
             <TextField label="Work email" name="email" type="email" required autoComplete="email" />
             <div className="grid grid-cols-2 gap-3">

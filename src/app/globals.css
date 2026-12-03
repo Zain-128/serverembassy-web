@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: follows the site's own theme toggle, not the OS setting. */
+@custom-variant dark (&:where(.theme-dark, .theme-dark *));
+
 @theme {
   --color-navy: #0e2447;
   --color-navy-mid: #1a3a6b;
@@ -50,16 +53,19 @@ h3,
   box-sizing: border-box;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* In the base layer so utilities such as text-white or text-xs can override them. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
 }
 
 button {
@@ -723,4 +729,64 @@ button {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ---------- Dark theme for inner pages ----------
+   Inner pages are written with light tokens (text-navy, bg-white, border-line…).
+   Under the dark theme those tokens are re-pointed here, so every page follows
+   the toggle. The homepage styles its own sections. */
+.theme-dark {
+  background: #05070c;
+}
+
+.theme-dark main[data-page="inner"] {
+  --color-navy: #eef3fc;
+  --color-navy-mid: #1a3a6b;
+  --color-ink: #dbe4f3;
+  --color-muted: #93a3bd;
+  --color-line: rgba(255, 255, 255, 0.11);
+  --color-page: #0a111f;
+  --color-brand-soft: rgba(0, 102, 255, 0.18);
+  color-scheme: dark;
+  background: #05070c;
+  color: #dbe4f3;
+}
+
+.theme-dark main[data-page="inner"] :is(.bg-white, .card) {
+  background-color: #0c1424;
+}
+.theme-dark main[data-page="inner"] .bg-navy {
+  background-color: #12305f;
+}
+.theme-dark main[data-page="inner"] .from-navy {
+  --tw-gradient-from: #0e2447;
+}
+.theme-dark main[data-page="inner"] .to-white {
+  --tw-gradient-to: #0c1424;
+}
+.theme-dark main[data-page="inner"] .text-brand {
+  color: #6ba6ff;
+}
+.theme-dark main[data-page="inner"] .btn-outline {
+  background: rgba(255, 255, 255, 0.05);
+}
+.theme-dark main[data-page="inner"] :is(.bg-green-50, .bg-amber-50, .bg-red-50, .bg-sky-50, .bg-blue-50) {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+.theme-dark main[data-page="inner"] :is(.text-green-700, .text-green-600) {
+  color: #4ade80;
+}
+.theme-dark main[data-page="inner"] .text-amber-700 {
+  color: #fbbf24;
+}
+.theme-dark main[data-page="inner"] :is(.text-red-700, .text-red-600) {
+  color: #f87171;
+}
+.theme-dark main[data-page="inner"] :is(.text-blue-700, .text-blue-800, .text-blue-900, .text-blue-950, .text-sky-700) {
+  color: #93c5fd;
+}
+
+/* Brand blue is too dark for small text on near-black. */
+.theme-dark main .text-\[\#0066ff\] {
+  color: #5c9dff;
 }

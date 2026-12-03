@@ -10,7 +10,7 @@ import { useAppSelector } from "@/store";
 import { useSendInviteMutation, useGetMyInvitesQuery } from "@/store/authApi";
 import { useGetInviteLeaderboardQuery } from "@/store/storeApi";
 import { TextField } from "@/components/ui/fields";
-import SectionHeader from "@/components/ui/SectionHeader";
+import PageBanner from "@/components/ui/PageBanner";
 import { EASE } from "@/lib/motion";
 
 export default function InvitePage() {
@@ -56,33 +56,23 @@ export default function InvitePage() {
   };
 
   return (
-    <div className="container-se py-10">
-      {/* hero */}
-      <motion.div
-        className="text-center"
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
-      >
-        <span className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
-          <Trophy size={14} /> Referral program
-        </span>
-        <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-navy md:text-4xl">
-          Invite friends, grow the community
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-muted">
-          Share your referral link or invite by email. See who brings the most friends to the table.
-        </p>
-      </motion.div>
-
+    <>
+      <PageBanner
+        eyebrow="Referral program"
+        title="Invite friends, grow the community"
+        description="Share your referral link or invite by email. See who brings the most friends to the table."
+        crumbs={[{ label: "Home", href: "/" }, { label: "Invite" }]}
+      />
+    <div className="container-se grid items-start gap-8 py-12 md:py-16 lg:grid-cols-2">
+      <div className="space-y-6">
       {/* send invite */}
       <motion.div
-        className="mx-auto mt-8 max-w-md overflow-hidden rounded-3xl border border-line bg-white shadow-card"
+        className="overflow-hidden rounded-2xl border border-line bg-white"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
       >
-        <div className="flex items-center gap-2 bg-gradient-to-r from-brand-soft/50 to-transparent px-6 py-4">
+        <div className="flex items-center gap-2 border-b border-line px-6 py-4">
           <Users size={18} className="text-brand" />
           <h2 className="font-display font-semibold text-navy">Send an invite</h2>
         </div>
@@ -130,12 +120,12 @@ export default function InvitePage() {
 
       {token && myInvites && myInvites.inviteCount > 0 && (
         <motion.div
-          className="mx-auto mt-6 max-w-md overflow-hidden rounded-3xl border border-line bg-white shadow-card"
+          className="overflow-hidden rounded-2xl border border-line bg-white"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
         >
-          <div className="flex items-center gap-2 bg-gradient-to-r from-brand-soft/50 to-transparent px-6 py-4">
+          <div className="flex items-center gap-2 border-b border-line px-6 py-4">
             <Link2 size={18} className="text-brand" />
             <h3 className="font-display font-semibold text-navy">Your invites</h3>
             <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">
@@ -163,22 +153,20 @@ export default function InvitePage() {
         </motion.div>
       )}
 
-      <div className="mt-14">
-        <SectionHeader
-          eyebrow="Leaderboard"
-          title="Friend leaderboard"
-          description="Who has invited the most friends?"
-          align="center"
-        />
+      </div>
+
+      <div>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-navy">Friend leaderboard</h2>
+        <p className="mt-1 text-sm text-muted">Who has invited the most friends?</p>
         {loadingBoard ? (
-          <div className="mx-auto mt-6 max-w-2xl space-y-2">
+          <div className="mt-6 space-y-2">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-14 animate-pulse rounded-xl bg-line/60" />
             ))}
           </div>
         ) : leaderboard && leaderboard.length ? (
           <motion.div
-            className="mx-auto mt-6 max-w-2xl overflow-hidden rounded-3xl border border-line bg-white shadow-card"
+            className="mt-6 overflow-hidden rounded-2xl border border-line bg-white"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -215,7 +203,6 @@ export default function InvitePage() {
                         </span>
                       )}
                     </p>
-                    <p className="truncate text-xs text-muted">{entry.email}</p>
                   </div>
                   <span className="shrink-0 text-sm font-semibold text-brand">
                     {entry.inviteCount} {entry.inviteCount === 1 ? "friend" : "friends"}
@@ -225,11 +212,12 @@ export default function InvitePage() {
             })}
           </motion.div>
         ) : (
-          <p className="mt-6 text-center text-sm text-muted">
+          <p className="mt-6 text-sm text-muted">
             No invites yet. Be the first to invite someone!
           </p>
         )}
       </div>
     </div>
+    </>
   );
 }

@@ -44,12 +44,12 @@ export default function B2bProcurementPage() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {BENEFITS.map(({ icon: Icon, title, body }, i) => (
               <ScrollReveal key={title} delay={i * 0.05} y={24}>
-                <div className="group h-full rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#0066ff]/30 hover:shadow-md">
+                <div className="group h-full rounded-2xl border border-line bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#0066ff]/30 hover:shadow-md">
                   <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-[#0066ff] transition group-hover:bg-[#0066ff] group-hover:text-white">
                     <Icon size={20} />
                   </span>
-                  <h3 className="mt-4 text-sm font-bold uppercase tracking-[0.05em] text-[#0b1220]">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{body}</p>
+                  <h3 className="mt-4 text-sm font-bold uppercase tracking-[0.05em] text-navy">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{body}</p>
                 </div>
               </ScrollReveal>
             ))}
@@ -57,14 +57,14 @@ export default function B2bProcurementPage() {
         </div>
       </section>
 
-      <section id="quote" className="bg-[#f6f9fd]">
+      <section id="quote" className="bg-page">
         <div className="container-se grid gap-10 py-12 md:py-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 className="font-display text-xl font-bold uppercase tracking-[0.04em] text-[#0066ff] sm:text-2xl">Request a bulk quote</h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-500">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               Paste part numbers with quantities, one per line. Include condition (new or refurbished) and any target price.
             </p>
-            <p className="mt-6 rounded-2xl border border-line bg-white p-5 text-sm text-slate-500">
+            <p className="mt-6 rounded-2xl border border-line bg-white p-5 text-sm text-muted">
               <span className="block font-bold text-navy">Wire &amp; ACH</span>
               For large or high-value orders, wire and ACH details are provided at checkout or on your invoice from our sales desk.
             </p>

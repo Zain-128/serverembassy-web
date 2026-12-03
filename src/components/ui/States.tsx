@@ -18,7 +18,7 @@ function StateShell({
 }) {
   return (
     <motion.div
-      className="mx-auto max-w-md rounded-3xl border border-line bg-white p-10 text-center shadow-card"
+      className="mx-auto max-w-md rounded-2xl border border-line bg-white p-10 text-center"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: EASE }}

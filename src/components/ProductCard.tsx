@@ -12,6 +12,7 @@ import { useWishlist } from "@/lib/wishlist";
 import { useShopTools } from "@/context/ShopToolsContext";
 import { useToast } from "@/components/Toast";
 import { useTheme } from "@/context/ThemeContext";
+import { useClientValue } from "@/lib/clientValue";
 
 function primaryImage(product: Product) {
   return product.image || product.images?.find((img) => img.isPrimary)?.url || product.images?.[0]?.url;
@@ -43,11 +44,14 @@ export default function ProductCard({ product, compact = false }: { product: Pro
   const href = `/product/${product.slug}`;
   const touch = useIsTouch();
   const { theme } = useTheme();
-  const dark = theme === "dark";
+  // Saved choices (theme, wishlist, compare) load before late-hydrating lists do,
+  // so match the server markup first and apply them right after.
+  const hydrated = useClientValue(() => true, false);
+  const dark = hydrated && theme === "dark";
   const { isWishlisted, toggle } = useWishlist();
-  const favorited = isWishlisted(product.id);
+  const favorited = hydrated && isWishlisted(product.id);
   const { openQuickView, toggleCompare, isComparing } = useShopTools();
-  const comparing = isComparing(product.id);
+  const comparing = hydrated && isComparing(product.id);
   const { toast } = useToast();
   const [imgFailed, setImgFailed] = useState(false);
   const image = primaryImage(product);

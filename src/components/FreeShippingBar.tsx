@@ -15,13 +15,13 @@ export default function FreeShippingBar({ compact = false }: { compact?: boolean
     <div
       className={
         compact
-          ? "rounded-2xl border border-line bg-white/70 p-3.5"
-          : "rounded-2xl border border-brand/20 bg-gradient-to-r from-brand-soft/60 to-white p-4"
+          ? "rounded-xl border border-line bg-page p-3.5"
+          : "rounded-xl border border-line bg-page p-4"
       }
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
         {freeShippingUnlocked ? (
-          <p className="font-semibold text-brand-dark">You unlocked free shipping</p>
+          <p className="font-semibold text-[#0066ff]">You unlocked free shipping</p>
         ) : (
           <p className="text-ink">
             Add <strong>{formatMoney(remainingForFreeShipping)}</strong> more for free shipping

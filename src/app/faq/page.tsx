@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
-import { STORE_CONTACT } from "@/lib/constants/contact";
+import { Plus } from "lucide-react";
+import PageBanner from "@/components/ui/PageBanner";
+import ContactStrip from "@/components/ui/ContactStrip";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
+
+const anchor = (title: string) => title.toLowerCase().replace(/[^a-z]+/g, "-");
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
@@ -45,94 +47,56 @@ export default function FaqPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(allFaqItems)) }}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(allFaqItems)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(breadcrumbs)) }} />
+      <PageBanner
+        eyebrow="Help"
+        title="Frequently asked questions"
+        description="Quick answers about hardware purchasing, warranties, shipping, and payment terms."
+        crumbs={[{ label: "Home", href: "/" }, { label: "FAQ" }]}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(breadcrumbs)) }}
-      />
-      <div className="container-se max-w-3xl py-12">
-      <h1 className="text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">Frequently Asked Questions</h1>
-      <p className="mt-3 text-base text-muted">
-        Find quick answers to common questions about hardware purchasing, warranties, shipping, and payment terms.
-      </p>
 
-      {groups.map((group) => (
-        <section key={group.title} className="mt-8">
-          <h2 className="text-xl font-bold text-navy">{group.title}</h2>
-          <div className="mt-3 space-y-3">
-            {group.items.map(([q, a]) => (
-              <details key={q} className="rounded-2xl bg-white p-4 sm:p-5 border border-line shadow-xs group">
-                <summary className="cursor-pointer font-bold text-navy hover:text-[#0066ff] transition">{q}</summary>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{a}</p>
-              </details>
+      <div className="container-se py-12 md:py-16">
+        <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <nav aria-label="FAQ topics" className="flex flex-wrap gap-2 lg:sticky lg:top-48 lg:flex-col lg:self-start">
+            {groups.map((g) => (
+              <a
+                key={g.title}
+                href={`#${anchor(g.title)}`}
+                className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy transition hover:border-[#0066ff] hover:text-[#0066ff] lg:rounded-xl"
+              >
+                {g.title}
+              </a>
+            ))}
+          </nav>
+
+          <div className="space-y-12">
+            {groups.map((group) => (
+              <section key={group.title} id={anchor(group.title)} className="scroll-mt-48">
+                <h2 className="font-display text-2xl font-bold tracking-tight text-navy">{group.title}</h2>
+                <div className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+                  {group.items.map(([q, a]) => (
+                    <details key={q} className="group">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-navy transition hover:text-[#0066ff] [&::-webkit-details-marker]:hidden">
+                        {q}
+                        <Plus size={18} className="shrink-0 text-[#0066ff] transition-transform duration-300 group-open:rotate-45" />
+                      </summary>
+                      <p className="max-w-2xl px-5 pb-5 text-sm leading-relaxed text-muted">{a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
-        </section>
-      ))}
-
-      {/* Still Have Questions Box */}
-      <div className="mt-12 rounded-3xl bg-white p-6 sm:p-8 border border-line shadow-xs">
-        <h3 className="text-xl font-bold text-navy">Still have questions?</h3>
-        <p className="mt-1 text-sm text-muted">
-          Our team is available Monday through Friday to answer technical questions and configure custom quotes:
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 text-sm">
-          <div className="flex items-start gap-3.5">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0066ff]">
-              <Phone size={18} />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Direct Line</p>
-              <a
-                href={`tel:${STORE_CONTACT.phoneRaw}`}
-                className="mt-0.5 text-base font-bold text-navy hover:text-[#0066ff] transition"
-              >
-                {STORE_CONTACT.phone}
-              </a>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0066ff]">
-              <Mail size={18} />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Email Us</p>
-              <a
-                href={`mailto:${STORE_CONTACT.email}`}
-                className="mt-0.5 text-base font-bold text-navy hover:text-[#0066ff] transition break-all"
-              >
-                {STORE_CONTACT.email}
-              </a>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5 sm:col-span-2 pt-2 border-t border-line">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0066ff]">
-              <MapPin size={18} />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Office Address</p>
-              <p className="mt-0.5 font-semibold text-navy">
-                {STORE_CONTACT.address}
-              </p>
-            </div>
-          </div>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-line flex justify-end">
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0066ff] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0052cc]"
-          >
-            Contact Support Desk
-          </Link>
+        <div className="mt-16">
+          <ContactStrip
+            title="Still have questions?"
+            text="Our team is available Monday through Friday to answer technical questions and configure custom quotes."
+          />
         </div>
       </div>
-    </div>
-  </>
-);
+    </>
+  );
 }

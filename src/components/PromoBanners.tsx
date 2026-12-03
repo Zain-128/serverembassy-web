@@ -42,7 +42,7 @@ export default function PromoBanners({ banners }: { banners: Banner[] }) {
   const tiles = banners
     .filter((b) => b.active && b.size !== "hero")
     .sort((a, b) => a.sortOrder - b.sortOrder)
-    .slice(0, 4);
+    .slice(2, 6); // the first two are shown by AfterHeroBand
 
   if (!tiles.length) return null;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Lock, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
@@ -12,6 +13,8 @@ import ProductCard from "@/components/ProductCard";
 import { ProductGridSkeleton } from "@/components/Skeleton";
 import { StateBox } from "@/components/ui/States";
 import SectionHeader from "@/components/ui/SectionHeader";
+import PageBanner from "@/components/ui/PageBanner";
+import CheckoutSteps from "@/components/ui/CheckoutSteps";
 import { EASE } from "@/lib/motion";
 
 export default function CartPage() {
@@ -25,11 +28,10 @@ export default function CartPage() {
 
   if (lines.length === 0) {
     return (
-      <div className="container-se py-16">
-        <h1 className="text-center font-display text-3xl font-bold tracking-tight text-navy">
-          Shopping cart
-        </h1>
-        <div className="mt-8">
+      <>
+      <PageBanner compact title="Shopping cart" crumbs={[{ label: "Home", href: "/" }, { label: "Cart" }]} />
+      <div className="container-se py-12">
+        <div>
           <StateBox
             icon={<ShoppingBag size={26} />}
             title="Your cart is empty"
@@ -40,7 +42,7 @@ export default function CartPage() {
         {suggestions.length ? (
           <div className="mt-12">
             <SectionHeader eyebrow="Popular" title="You might also like" href="/shop" />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {suggestions.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -48,27 +50,20 @@ export default function CartPage() {
           </div>
         ) : null}
       </div>
+      </>
     );
   }
 
   return (
-    <div className="container-se py-8">
-      <div className="mb-6 flex items-end justify-between border-b border-line pb-6">
-        <div>
-          <nav className="text-xs text-muted">
-            <Link href="/" className="transition-colors hover:text-brand">Home</Link>
-            <span className="mx-1.5">/</span>
-            <span className="text-navy">Cart</span>
-          </nav>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-navy md:text-4xl">
-            Shopping cart
-          </h1>
-        </div>
-        <p className="hidden text-sm text-muted sm:block">
-          {lines.length} {lines.length === 1 ? "item" : "items"}
-        </p>
-      </div>
-
+    <>
+    <PageBanner
+      compact
+      title="Shopping cart"
+      description={`${lines.length} ${lines.length === 1 ? "item" : "items"} in your order`}
+      crumbs={[{ label: "Home", href: "/" }, { label: "Cart" }]}
+      aside={<CheckoutSteps current={1} />}
+    />
+    <div className="container-se py-10">
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         {/* line items */}
         <div className="space-y-3">
@@ -81,15 +76,25 @@ export default function CartPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: -30, height: 0 }}
                 transition={{ duration: 0.35, ease: EASE }}
-                className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-4 shadow-card sm:flex-row sm:items-center"
+                className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center"
               >
                 <div className="flex min-w-0 flex-1 items-center gap-4">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-page/60 ring-1 ring-line">
-                    <ProductVisual
-                      product={product}
-                      icon={product.category?.slug?.includes("drive") ? "hdd" : "network"}
-                      className="h-20"
-                    />
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#ffffff] ring-1 ring-line">
+                    {product.image || product.images?.[0]?.url ? (
+                      <Image
+                        src={(product.image || product.images?.[0]?.url)!}
+                        alt=""
+                        width={80}
+                        height={80}
+                        className="h-20 w-20 object-contain p-1.5"
+                      />
+                    ) : (
+                      <ProductVisual
+                        product={product}
+                        icon={product.category?.slug?.includes("drive") ? "hdd" : "network"}
+                        className="h-20"
+                      />
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <Link
@@ -141,7 +146,7 @@ export default function CartPage() {
         </div>
 
         {/* summary */}
-        <aside className="h-fit space-y-4 rounded-3xl border border-line bg-white p-6 shadow-card">
+        <aside className="h-fit space-y-4 rounded-2xl border border-line bg-white p-6 lg:sticky lg:top-48">
           <FreeShippingBar />
           <div className="space-y-2.5 text-sm">
             <div className="flex justify-between">
@@ -189,7 +194,7 @@ export default function CartPage() {
           {suggestionsLoading ? (
             <ProductGridSkeleton count={4} />
           ) : suggestions.length ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {suggestions.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -198,5 +203,6 @@ export default function CartPage() {
         </section>
       ) : null}
     </div>
+    </>
   );
 }

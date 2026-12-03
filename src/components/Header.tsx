@@ -180,13 +180,9 @@ export default function Header() {
     }, 180);
   };
   const activeTab =
-    pathname.startsWith("/shop") || pathname.startsWith("/product") || pathname === "/"
+    pathname === "/" || pathname.startsWith("/shop") || pathname.startsWith("/product")
       ? "HARDWARE"
-      : pathname.startsWith("/blog")
-        ? "BLOG"
-        : pathname.startsWith("/contact")
-          ? "COLOCATION"
-          : "HARDWARE";
+      : serviceTabs.find((t) => !t.href.includes("?") && t.href !== "/shop" && pathname.startsWith(t.href))?.label;
   // false during SSR and hydration, true afterwards (localStorage is browser-only).
   const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
 
@@ -328,7 +324,7 @@ export default function Header() {
                   <Link
                     key={tab.label}
                     href={tab.href}
-                    className={`flex items-center px-3 xl:px-4.5 py-2.5 text-[11px] uppercase tracking-[0.08em] xl:tracking-[0.1em] transition whitespace-nowrap ${
+                    className={`flex items-center px-2.5 xl:px-3.5 py-2.5 text-[11px] uppercase tracking-[0.06em] transition whitespace-nowrap ${
                       active
                         ? !isLight
                           ? "!bg-[#000000] !text-white font-extrabold shadow-sm"
@@ -353,19 +349,12 @@ export default function Header() {
               </a>
               <a
                 href={`mailto:${email}`}
-                className="text-white/95 hover:text-white hover:underline flex items-center gap-1.5 whitespace-nowrap transition"
+                className="hidden xl:flex text-white/95 hover:text-white hover:underline items-center gap-1.5 whitespace-nowrap transition"
                 title={`Email ${email}`}
               >
                 <Mail size={11} className="text-white/80 shrink-0" />
                 <span>{email}</span>
               </a>
-              <span
-                className="hidden xl:flex items-center gap-1.5 text-white/90 whitespace-nowrap"
-                title={address}
-              >
-                <MapPin size={11} className="text-white/80 shrink-0" />
-                <span>Orlando, FL</span>
-              </span>
             </div>
           </div>
         </div>
@@ -523,7 +512,7 @@ export default function Header() {
 
               <Link
                 href="/wishlist"
-                className={`relative grid h-8 w-8 sm:h-9 sm:w-9 place-items-center transition ${
+                className={`relative hidden sm:grid h-8 w-8 sm:h-9 sm:w-9 place-items-center transition ${
                   !isLight ? "text-white hover:text-[#0066ff]" : "text-[#0b1220] hover:text-[#0066ff]"
                 }`}
                 aria-label="Wishlist"

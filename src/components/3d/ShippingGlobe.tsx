@@ -50,7 +50,7 @@ function Dots() {
   }, []);
   return (
     <points geometry={geo}>
-      <pointsMaterial color="#3d8bff" size={0.018} transparent opacity={0.55} sizeAttenuation />
+      <pointsMaterial color="#3d8bff" size={0.024} transparent opacity={0.8} sizeAttenuation />
     </points>
   );
 }
@@ -89,12 +89,12 @@ function Pin({ lat, lon, color, size = 0.035 }: { lat: number; lon: number; colo
 
 function Globe() {
   const group = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (group.current) group.current.rotation.y += delta * 0.08;
+  // Sway around the Americas and the Atlantic so Orlando and its routes stay in view.
+  useFrame(({ clock }) => {
+    if (group.current) group.current.rotation.y = -0.35 + Math.sin(clock.elapsedTime * 0.2) * 0.25;
   });
   return (
-    // Start turned so North America faces the camera.
-    <group ref={group} rotation={[0.35, -1.75, 0]}>
+    <group ref={group} rotation={[0.45, -0.35, 0]}>
       <mesh>
         <sphereGeometry args={[R - 0.01, 48, 48]} />
         <meshBasicMaterial color="#061633" transparent opacity={0.85} />

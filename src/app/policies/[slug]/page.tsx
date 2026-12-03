@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Mail, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import PageBanner from "@/components/ui/PageBanner";
+import ContactStrip from "@/components/ui/ContactStrip";
 import { getCmsPageBySlug } from "@/lib/api/store";
 import { STORE_CONTACT } from "@/lib/constants/contact";
 import { breadcrumbJsonLd } from "@/lib/seo";
@@ -66,41 +68,75 @@ function renderInlineLinks(text: string) {
   });
 }
 
-// CMS page bodies are a single plain-text field. Blank lines separate blocks;
-// a block is rendered as a heading if every non-empty line in it starts with "## ",
-// as a bullet list if every line starts with "- ", and as a paragraph otherwise.
-function PolicyBody({ body }: { body: string }) {
-  const blocks = body.trim().split(/\n\s*\n/);
+type PolicyBlock = { kind: "h2" | "p"; text: string } | { kind: "ul"; items: string[] };
 
+/**
+ * Policy bodies are plain text with "## " headings and "- " bullets. They are
+ * read line by line, so a heading directly above its paragraph still works.
+ */
+function parsePolicy(body: string): PolicyBlock[] {
+  const blocks: PolicyBlock[] = [];
+  let gap = true;
+  for (const raw of body.replace(/\r/g, "").split("\n")) {
+    const line = raw.trim();
+    const last = blocks[blocks.length - 1];
+    if (!line) {
+      gap = true;
+    } else if (line.startsWith("#")) {
+      blocks.push({ kind: "h2", text: line.replace(/^#+\s*/, "") });
+      gap = true;
+    } else if (line.startsWith("- ")) {
+      if (last?.kind === "ul") last.items.push(line.slice(2));
+      else blocks.push({ kind: "ul", items: [line.slice(2)] });
+      gap = true;
+    } else if (!gap && last?.kind === "p") {
+      last.text += ` ${line}`;
+    } else {
+      blocks.push({ kind: "p", text: line });
+      gap = false;
+    }
+  }
+  return blocks;
+}
+
+const anchor = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+function PolicyBody({ blocks }: { blocks: PolicyBlock[] }) {
   return (
-    <div className="mt-4 space-y-4 leading-relaxed text-muted">
-      {blocks.map((block, i) => {
-        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-        if (lines.length === 0) return null;
-
-        if (lines.every((l) => l.startsWith("## "))) {
+    <div className="max-w-2xl leading-relaxed text-muted">
+      {blocks.map((b, i) => {
+        if (b.kind === "h2") {
           return (
-            <h2 key={i} className="pt-3 text-xl font-bold text-navy">
-              {lines.map((l) => l.slice(3)).join(" ")}
+            <h2 key={i} id={anchor(b.text)} className="mt-10 scroll-mt-48 font-display text-xl font-bold tracking-tight text-navy first:mt-0">
+              {b.text}
             </h2>
           );
         }
-
-        if (lines.every((l) => l.startsWith("- "))) {
+        if (b.kind === "ul") {
           return (
-            <ul key={i} className="list-disc space-y-1.5 pl-5">
-              {lines.map((l, j) => (
-                <li key={j}>{renderInlineLinks(l.slice(2))}</li>
+            <ul key={i} className="mt-3 list-disc space-y-2 pl-5 marker:text-[#0066ff]">
+              {b.items.map((item, j) => (
+                <li key={j}>{renderInlineLinks(item)}</li>
               ))}
             </ul>
           );
         }
-
-        return <p key={i}>{renderInlineLinks(lines.join(" "))}</p>;
+        return (
+          <p key={i} className="mt-3">
+            {renderInlineLinks(b.text)}
+          </p>
+        );
       })}
     </div>
   );
 }
+
+const POLICY_NAV = [
+  { slug: "shipping", label: "Shipping" },
+  { slug: "returns", label: "Returns" },
+  { slug: "terms-of-service", label: "Terms of service" },
+  { slug: "privacy-policy", label: "Privacy" },
+];
 
 const FALLBACK_POLICIES: Record<string, { title: string; body: string }> = {
   shipping: {
@@ -245,61 +281,39 @@ export default async function PolicyPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(breadcrumbs)) }}
       />
-      <div className="container-se max-w-3xl py-12">
-      <h1 className="text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">{page.title}</h1>
-      <PolicyBody body={effectiveBody} />
-
-      {/* Official Contact Block on all Policy Pages */}
-      <div className="mt-12 rounded-3xl bg-white p-6 sm:p-8 border border-line shadow-xs">
-        <h3 className="text-lg font-bold text-navy">Questions Regarding This Policy?</h3>
-        <p className="mt-1 text-sm text-muted">
-          Our team is available to assist with any inquiries regarding our {page.title.toLowerCase()}:
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 text-sm">
-          <div className="flex items-start gap-3.5">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0066ff]">
-              <Phone size={18} />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Direct Phone</p>
-              <a
-                href={`tel:${STORE_CONTACT.phoneRaw}`}
-                className="mt-0.5 text-base font-bold text-navy hover:text-[#0066ff] transition"
+      <PageBanner
+        eyebrow="Policies"
+        title={page.title}
+        crumbs={[{ label: "Home", href: "/" }, { label: page.title }]}
+      />
+      <div className="container-se py-12 md:py-16">
+        <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <nav aria-label="Policies" className="flex flex-wrap gap-2 lg:sticky lg:top-48 lg:flex-col lg:self-start">
+            {POLICY_NAV.map((p) => (
+              <Link
+                key={p.slug}
+                href={`/policies/${p.slug}`}
+                aria-current={p.slug === slug ? "page" : undefined}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition lg:rounded-xl ${
+                  p.slug === slug
+                    ? "border-[#0066ff] bg-[#0066ff] text-white"
+                    : "border-line bg-white text-navy hover:border-[#0066ff] hover:text-[#0066ff]"
+                }`}
               >
-                {STORE_CONTACT.phone}
-              </a>
-            </div>
-          </div>
+                {p.label}
+              </Link>
+            ))}
+          </nav>
+          <PolicyBody blocks={parsePolicy(effectiveBody)} />
+        </div>
 
-          <div className="flex items-start gap-3.5">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0066ff]">
-              <Mail size={18} />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Official Email</p>
-              <a
-                href={`mailto:${STORE_CONTACT.email}`}
-                className="mt-0.5 text-base font-bold text-navy hover:text-[#0066ff] transition break-all"
-              >
-                {STORE_CONTACT.email}
-              </a>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5 sm:col-span-2 pt-2 border-t border-line">
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#0066ff]">
-              <MapPin size={18} />
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Mailing Address</p>
-              <p className="mt-0.5 font-semibold text-navy">
-                {STORE_CONTACT.address}
-              </p>
-            </div>
-          </div>
+        <div className="mt-16">
+          <ContactStrip
+            title="Questions about this policy?"
+            text={`Our team is available to help with anything in our ${page.title.toLowerCase()}.`}
+          />
         </div>
       </div>
-    </div>
-  </>
-);
+    </>
+  );
 }

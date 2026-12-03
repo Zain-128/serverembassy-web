@@ -64,12 +64,12 @@ export default function LoginPage() {
     <div className="container-se py-12">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[1.75rem] border border-line shadow-lift lg:grid-cols-[0.9fr_1.1fr]">
         {/* brand panel */}
-        <div className="relative hidden bg-navy p-10 text-white lg:block">
+        <div className="relative hidden overflow-hidden bg-[#06122b] p-10 text-white lg:block">
           <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:repeating-linear-gradient(90deg,transparent_0_28px,rgba(255,255,255,.1)_28px_29px)]" />
           <div className="anim-orb absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand/40 blur-2xl" />
           <div className="anim-orb-2 absolute -bottom-16 -left-10 h-52 w-52 rounded-full bg-[#2f6fe4]/30 blur-2xl" />
           <div className="relative flex h-full flex-col">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand-soft">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#ffcc00]">
               <Lock size={14} /> Secure account access
             </p>
             <motion.h1
@@ -92,7 +92,7 @@ export default function LoginPage() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.5, delay: 0.2 + i * 0.08, ease: EASE }}
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-brand-soft">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white">
                     <tp.icon size={16} />
                   </span>
                   {tp.text}

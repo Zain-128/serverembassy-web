@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Settings2, SlidersHorizontal } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
+import PageBanner from "@/components/ui/PageBanner";
 import Pagination from "@/components/Pagination";
 import { ProductGridSkeleton } from "@/components/Skeleton";
 import { StateBox } from "@/components/ui/States";
@@ -106,50 +107,48 @@ export default function ShopCatalog({
 
   const activeCount = activeFilterCount({ brandSlug, categorySlug, maxPrice, inStock });
 
-  const [isFilterOpen, setIsFilterOpen] = useState(true);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [categoryQuery, setCategoryQuery] = useState("");
   const [isCategoryOpen, setIsCategoryOpen] = useState(true);
   const [isBrandOpen, setIsBrandOpen] = useState(true);
   const [isPriceOpen, setIsPriceOpen] = useState(true);
   const [isStockOpen, setIsStockOpen] = useState(true);
 
   return (
-    <div className="container-se py-8">
-      {/* page header */}
-      <div className="mb-8 border-b border-line pb-6">
-        <nav className="text-xs text-muted">
-          <Link href="/" className="transition-colors hover:text-brand">Home</Link>
-          <span className="mx-1.5">/</span>
-          <Link href="/shop" className="transition-colors hover:text-brand">Shop</Link>
-          {title !== "Shop" ? (
-            <>
-              <span className="mx-1.5">/</span>
-              <span className="text-navy">{title}</span>
-            </>
-          ) : null}
-        </nav>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-navy md:text-4xl">
-          {title}
-        </h1>
-        {description ? <p className="mt-2 max-w-3xl text-muted">{description}</p> : null}
+    <>
+      <PageBanner
+        compact
+        title={title}
+        description={description ? <p className="line-clamp-3">{description}</p> : undefined}
+        crumbs={[
+          { label: "Home", href: "/" },
+          ...(title === "Shop" ? [{ label: "Shop" }] : [{ label: "Shop", href: "/shop" }, { label: title }]),
+        ]}
+      >
         {q ? (
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-sm text-brand">
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm ring-1 ring-white/20">
             Results for <strong>{q}</strong>
+            <Link href={categorySlug ? `/shop/${categorySlug}` : "/shop"} className="text-white/60 underline hover:text-white">
+              clear
+            </Link>
           </p>
         ) : null}
-      </div>
+      </PageBanner>
 
-      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div className="container-se py-8 md:py-10">
+      <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
         {/* filters */}
-        <aside className="h-fit overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+        <aside className="h-fit overflow-hidden rounded-2xl border border-line bg-white">
+          {/* Collapsed by default on phones so products come first; always open on desktop. */}
           <div
             onClick={() => setIsFilterOpen((prev) => !prev)}
-            className="flex cursor-pointer items-center justify-between border-b border-line bg-gradient-to-br from-brand-soft/40 to-transparent px-5 py-4 select-none hover:bg-brand-soft/20 transition-colors"
+            className="flex cursor-pointer select-none items-center justify-between px-5 py-4 lg:cursor-default lg:border-b lg:border-line"
           >
             <h2 className="flex items-center gap-2 font-display font-semibold text-navy">
               <SlidersHorizontal size={16} className="text-brand" /> Filters
               <ChevronDown
                 size={18}
-                className={`text-muted transition-transform duration-200 ${isFilterOpen ? "rotate-180" : ""}`}
+                className={`text-muted transition-transform duration-200 lg:hidden ${isFilterOpen ? "rotate-180" : ""}`}
               />
             </h2>
             {activeCount > 0 ? (
@@ -172,8 +171,8 @@ export default function ShopCatalog({
             ) : null}
           </div>
 
-          {isFilterOpen && (
-            <div className="space-y-6 p-5 transition-all">
+          <div className={isFilterOpen ? "" : "hidden lg:block"}>
+            <div className="space-y-6 p-5">
               {/* Category */}
               <div className="border-b border-line/60 pb-5 last:border-0 last:pb-0">
                 <button
@@ -190,7 +189,16 @@ export default function ShopCatalog({
                   />
                 </button>
                 {isCategoryOpen && (
-                  <div className="mt-2.5 space-y-1">
+                  <>
+                  <input
+                    type="search"
+                    value={categoryQuery}
+                    onChange={(e) => setCategoryQuery(e.target.value)}
+                    placeholder="Find a category"
+                    aria-label="Find a category"
+                    className="mt-3 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20"
+                  />
+                  <div className="mt-2 max-h-72 space-y-0.5 overflow-y-auto pr-1" data-lenis-prevent>
                     <Link
                       href="/shop"
                       className={`block rounded-lg px-3 py-1.5 text-sm transition ${categorySlug ? "text-muted hover:bg-page hover:text-navy" : "bg-brand-soft font-semibold text-brand"}`}
@@ -199,6 +207,7 @@ export default function ShopCatalog({
                     </Link>
                     {flatCategories
                       .filter((c) => !c.parentId || c.showOnHomepage)
+                      .filter((c) => c.name.toLowerCase().includes(categoryQuery.trim().toLowerCase()))
                       .map((c) => (
                         <Link
                           key={c.id}
@@ -209,6 +218,7 @@ export default function ShopCatalog({
                         </Link>
                       ))}
                   </div>
+                  </>
                 )}
               </div>
 
@@ -316,7 +326,7 @@ export default function ShopCatalog({
                 )}
               </div>
             </div>
-          )}
+          </div>
         </aside>
 
         {/* results */}
@@ -325,11 +335,11 @@ export default function ShopCatalog({
             <p className="text-sm text-muted">
               {isFetching && items.length === 0
                 ? "Loading…"
-                : `${totalItems} ${totalItems === 1 ? "product" : "products"}`}
+                : `${totalItems.toLocaleString()} ${totalItems === 1 ? "product" : "products"}`}
             </p>
             <div className="relative">
               <select
-                className="appearance-none rounded-full border border-line bg-white px-4 py-2 pr-10 text-sm shadow-card outline-none transition focus:border-brand"
+                className="appearance-none rounded-full border border-line bg-white px-4 py-2 pr-10 text-sm outline-none transition focus:border-brand"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortKey)}
               >
@@ -352,7 +362,7 @@ export default function ShopCatalog({
               cta={{ label: "Clear filters", href: "/shop" }}
             />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
               {items.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -362,5 +372,6 @@ export default function ShopCatalog({
         </div>
       </div>
     </div>
+    </>
   );
 }

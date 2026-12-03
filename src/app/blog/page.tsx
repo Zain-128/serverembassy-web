@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { formatPostDate, getAllPosts, readMinutes } from "@/lib/blog";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
+import PageBanner from "@/components/ui/PageBanner";
 
 const DESCRIPTION =
   "Enterprise IT hardware guides: server memory, hard drives, SSDs, Cisco switches, firewalls, transceivers and power supplies. Buying advice for Dell, HPE, Cisco & Juniper.";
@@ -44,7 +45,7 @@ export default function BlogIndexPage() {
   };
 
   return (
-    <div className="container-se py-10 md:py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -56,20 +57,16 @@ export default function BlogIndexPage() {
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
 
-      <nav aria-label="Breadcrumb" className="text-xs text-muted">
-        <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>/</span>{" "}
-        <span className="text-navy">Blog</span>
-      </nav>
-      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-navy md:text-4xl">
-        Enterprise IT Hardware Blog
-      </h1>
-      <p className="mt-3 max-w-3xl text-lg text-muted">
-        Buying guides and market updates for the hardware we stock: server memory, enterprise drives, Cisco and
-        Juniper networking, firewalls, optics and power. Written for IT buyers, MSPs and data center teams.
-      </p>
+      <PageBanner
+        eyebrow="Blog"
+        title="Enterprise IT hardware guides"
+        description="Buying guides and market updates for the hardware we stock: server memory, enterprise drives, Cisco and Juniper networking, firewalls, optics and power. Written for IT buyers, MSPs and data center teams."
+        crumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
+      />
+      <div className="container-se py-12 md:py-16">
 
       {lead ? (
-        <article className="mt-10 grid overflow-hidden rounded-3xl border border-line bg-white shadow-card md:grid-cols-2">
+        <article className="grid overflow-hidden rounded-3xl border border-line bg-white shadow-card md:grid-cols-2">
           <Link href={`/blog/${lead.slug}`} className="relative block aspect-[16/10] md:aspect-auto md:min-h-80">
             <Image src={lead.image} alt={lead.imageAlt} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
           </Link>
@@ -117,5 +114,6 @@ export default function BlogIndexPage() {
         ))}
       </div>
     </div>
+    </>
   );
 }

@@ -92,31 +92,33 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   ];
 
   return (
-    <article className="container-se py-10 md:py-14">
+    <article>
       {jsonLd.map((data, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
       ))}
 
-      <nav aria-label="Breadcrumb" className="text-xs text-muted">
-        <Link href="/" className="hover:text-brand">Home</Link> <span aria-hidden>/</span>{" "}
-        <Link href="/blog" className="hover:text-brand">Blog</Link> <span aria-hidden>/</span>{" "}
-        <span className="text-navy">{post.topic}</span>
-      </nav>
-
-      <header className="mx-auto mt-4 max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-wider text-brand">{post.topic}</p>
-        <h1 className="mt-2 font-display text-3xl font-bold leading-tight tracking-tight text-navy md:text-[2.6rem]">
-          {post.title}
-        </h1>
-        <p className="mt-4 text-lg text-muted">{post.excerpt}</p>
-        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-          <span>By {BLOG_AUTHOR}</span>
-          <time dateTime={post.datePublished}>{formatPostDate(post.datePublished)}</time>
-          <span className="inline-flex items-center gap-1"><Clock size={14} /> {minutes} min read</span>
-        </p>
+      <header className="relative isolate overflow-hidden bg-[#030816] text-white">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_65%_110%_at_88%_0%,rgba(0,102,255,0.5),transparent_65%)]" />
+        <div className="container-se pb-32 pt-10 md:pb-44 md:pt-14">
+          <div className="mx-auto max-w-5xl">
+            <nav aria-label="Breadcrumb" className="text-xs text-white/60">
+              <Link href="/" className="hover:text-white">Home</Link> <span aria-hidden className="mx-1.5 text-white/30">/</span>{" "}
+              <Link href="/blog" className="hover:text-white">Blog</Link> <span aria-hidden className="mx-1.5 text-white/30">/</span>{" "}
+              <span className="text-white/90">{post.topic}</span>
+            </nav>
+            <h1 className="mt-5 max-w-4xl font-display text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">{post.title}</h1>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/70 md:text-lg">{post.excerpt}</p>
+            <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/60">
+              <span>By {BLOG_AUTHOR}</span>
+              <time dateTime={post.datePublished}>{formatPostDate(post.datePublished)}</time>
+              <span className="inline-flex items-center gap-1.5"><Clock size={14} /> {minutes} min read</span>
+            </p>
+          </div>
+        </div>
       </header>
 
-      <div className="relative mx-auto mt-8 aspect-[16/8] max-w-5xl overflow-hidden rounded-3xl border border-line bg-white">
+      <div className="container-se pb-14">
+      <div className="relative z-10 mx-auto -mt-24 aspect-[16/8] max-w-5xl overflow-hidden rounded-3xl bg-white shadow-lift md:-mt-32">
         <Image src={post.image} alt={post.imageAlt} fill priority sizes="(min-width: 1024px) 1024px, 100vw" className="object-cover" />
       </div>
 
@@ -182,7 +184,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           ) : null}
         </div>
 
-        <aside className="space-y-6 lg:sticky lg:top-28 lg:self-start">
+        <aside className="space-y-6 lg:sticky lg:top-48 lg:self-start">
           {toc.length ? (
             <nav aria-label="On this page" className="rounded-2xl border border-line bg-white p-5">
               <p className="text-xs font-bold uppercase tracking-wider text-muted">On this page</p>
@@ -240,6 +242,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </div>
         </section>
       ) : null}
+      </div>
     </article>
   );
 }

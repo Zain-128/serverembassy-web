@@ -24,7 +24,7 @@ export default function ProductGallery({ product }: { product: Product }) {
 
   return (
     <div className="relative">
-      <div className="relative aspect-square w-full rounded-3xl border border-line bg-white p-6 shadow-card flex items-center justify-center overflow-hidden">
+      <div className="relative aspect-square w-full rounded-3xl border border-line bg-[#ffffff] p-8 flex items-center justify-center overflow-hidden">
         {selectedImage || imageUrls.length > 0 ? (
           <AnimatePresence mode="wait">
             <motion.img
@@ -63,7 +63,7 @@ export default function ProductGallery({ product }: { product: Product }) {
               key={idx}
               type="button"
               onClick={() => setSelectedImage(url)}
-              className={`relative h-20 w-20 shrink-0 rounded-2xl border-2 bg-white p-2 overflow-hidden transition-all ${
+              className={`relative h-20 w-20 shrink-0 rounded-2xl border-2 bg-[#ffffff] p-2 overflow-hidden transition-all ${
                 selectedImage === url ? "border-brand ring-2 ring-brand/20" : "border-line hover:border-brand/40"
               }`}
             >

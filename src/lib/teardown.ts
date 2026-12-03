@@ -17,7 +17,8 @@ export const TEARDOWN_WINDOW: Record<TeardownPart, [number, number]> = {
 export function activePartAt(p: number): TeardownPart | null {
   for (const part of TEARDOWN_PARTS) {
     const [a, b] = TEARDOWN_WINDOW[part];
-    if (p >= a && p < b + 0.04) return part;
+    if (p >= a && p < b) return part;
   }
-  return null;
+  // Stay on the last part once everything is out.
+  return p < TEARDOWN_WINDOW.lid[0] ? null : "psu";
 }

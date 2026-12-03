@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCreateContactMutation } from "@/store/storeApi";
 import { useToast } from "@/components/Toast";
+import { TextField, TextareaField } from "@/components/ui/fields";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -58,52 +59,41 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-3xl bg-white p-6 ring-1 ring-line shadow-card">
-      <label className="mb-3 block text-sm font-medium text-navy">
-        Name
-        <input
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-        />
-      </label>
-      <label className="mb-3 block text-sm font-medium text-navy">
-        Email
-        <input
-          required
+    <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
+      <TextField label="Name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+      <div>
+        <TextField
+          label="Email"
           type="email"
+          required
+          autoComplete="email"
           value={email}
+          aria-invalid={Boolean(emailError)}
           onChange={(e) => handleEmailChange(e.target.value)}
-          className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm text-ink outline-none transition focus:ring-2 ${
-            emailError
-              ? "border-red-500 ring-2 ring-red-500/20"
-              : "border-line focus:border-brand focus:ring-brand/20"
-          }`}
         />
         {emailError ? (
-          <p className="mt-1 text-xs font-normal text-red-500">{emailError}</p>
+          <p role="alert" className="mt-1 text-xs text-red-600">
+            {emailError}
+          </p>
         ) : null}
-      </label>
-      <label className="mb-3 block text-sm font-medium text-navy">
-        Subject <span className="font-normal text-muted">(optional)</span>
-        <input
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-        />
-      </label>
-      <label className="mb-3 block text-sm font-medium text-navy">
-        Message
-        <textarea
-          required
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          className="mt-1 min-h-32 w-full rounded-lg border border-line px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
-        />
-      </label>
-      <button type="submit" disabled={isLoading} className="btn btn-primary disabled:opacity-60">
-        {isLoading ? "Sending…" : "Send"}
+      </div>
+      <TextField
+        label="Subject (optional)"
+        className="sm:col-span-2"
+        value={subject}
+        onChange={(e) => setSubject(e.target.value)}
+      />
+      <TextareaField
+        label="Message"
+        required
+        rows={6}
+        className="sm:col-span-2"
+        placeholder="Part numbers, quantities, or your order number"
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+      />
+      <button type="submit" disabled={isLoading} className="btn btn-primary w-full disabled:opacity-60 sm:col-span-2 sm:w-fit">
+        {isLoading ? "Sending…" : "Send message"}
       </button>
     </form>
   );

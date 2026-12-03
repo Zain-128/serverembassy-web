@@ -34,6 +34,8 @@ import { useCart } from "@/lib/cart";
 import { useToast } from "@/components/Toast";
 import { TextField } from "@/components/ui/fields";
 import { StateBox } from "@/components/ui/States";
+import PageBanner from "@/components/ui/PageBanner";
+import CheckoutSteps from "@/components/ui/CheckoutSteps";
 
 const stripePublishableKey =
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ||
@@ -244,11 +246,10 @@ function CheckoutForm() {
 
   if (lines.length === 0 && !orderNumber && !bookedOrder) {
     return (
-      <div className="container-se py-16">
-        <h1 className="text-center font-display text-3xl font-bold tracking-tight text-navy">
-          Checkout
-        </h1>
-        <div className="mt-8">
+      <>
+      <PageBanner compact title="Checkout" crumbs={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
+      <div className="container-se py-12">
+        <div>
           <StateBox
             icon={<CreditCard size={26} />}
             title="Your cart is empty"
@@ -257,6 +258,7 @@ function CheckoutForm() {
           />
         </div>
       </div>
+      </>
     );
   }
 
@@ -343,17 +345,20 @@ function CheckoutForm() {
   }
 
   return (
+    <>
+    <PageBanner
+      compact
+      title="Secure checkout"
+      crumbs={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]}
+      aside={<CheckoutSteps current={2} />}
+    />
     <div className="container-se py-10">
-      <h1 className="font-display text-3xl font-bold tracking-tight text-navy md:text-4xl">
-        Secure Checkout
-      </h1>
-
-      <form onSubmit={onSubmit} className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
+      <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           {/* Shipping Address */}
-          <section className="rounded-3xl border border-line bg-white p-6 shadow-card">
+          <section className="rounded-2xl border border-line bg-white p-6">
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-navy">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0066ff] text-xs font-bold text-white">
                 1
               </span>
               Shipping & Customer Information
@@ -405,9 +410,9 @@ function CheckoutForm() {
           </section>
 
           {/* Payment Method */}
-          <section className="rounded-3xl border border-line bg-white p-6 shadow-card">
+          <section className="rounded-2xl border border-line bg-white p-6">
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-navy">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0066ff] text-xs font-bold text-white">
                 2
               </span>
               Payment Method
@@ -460,7 +465,7 @@ function CheckoutForm() {
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-line bg-white p-3.5 shadow-2xs">
+                  <div className="rounded-xl border border-line bg-[#ffffff] p-3.5">
                     <CardElement
                       options={{
                         style: {
@@ -501,7 +506,7 @@ function CheckoutForm() {
         </div>
 
         {/* Order Summary Aside */}
-        <aside className="h-fit space-y-4 rounded-3xl border border-line bg-white p-6 shadow-card">
+        <aside className="h-fit space-y-4 lg:sticky lg:top-48 rounded-2xl border border-line bg-white p-6">
           <h2 className="font-display text-lg font-semibold text-navy">Order Summary</h2>
           <FreeShippingBar compact />
           <ul className="max-h-56 space-y-2 overflow-auto pr-1 text-sm">
@@ -594,6 +599,7 @@ function CheckoutForm() {
         </aside>
       </form>
     </div>
+    </>
   );
 }
 

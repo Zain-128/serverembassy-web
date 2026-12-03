@@ -57,7 +57,7 @@ export default function ProductDetail({
         ) : null}
       </motion.p>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1fr]">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
         <motion.div
           initial={{ opacity: 0, scale: 0.97, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -71,10 +71,15 @@ export default function ProductDetail({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
         >
-          <p className="text-sm font-semibold tracking-wide text-brand">
-            {brand?.name} · {product.condition}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-navy md:text-4xl">{product.title}</h1>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            {brand ? (
+              <Link href={`/shop?brand=${brand.slug}`} className="font-bold text-[#0066ff] hover:underline">
+                {brand.name}
+              </Link>
+            ) : null}
+            <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-navy">{product.condition}</span>
+          </div>
+          <h1 className="mt-3 text-2xl font-bold leading-tight text-navy md:text-[1.85rem]">{product.title}</h1>
 
           <div className="mt-3 flex items-center gap-2 text-sm text-muted">
             {(product.reviewCount ?? 0) > 0 && (product.rating ?? 0) > 0 ? (
@@ -88,25 +93,36 @@ export default function ProductDetail({
               </>
             ) : (
               <span className="text-xs text-muted font-medium">
-                Certified enterprise hardware · Bench-tested with {product.warranty || "30-day"} warranty
+                Bench-tested enterprise hardware
               </span>
             )}
           </div>
 
+          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3 border-y border-line py-4 text-sm">
+            <div>
+              <dt className="text-xs text-muted">SKU</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-navy">{product.sku}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Availability</dt>
+              <dd className={`mt-0.5 font-semibold ${product.stock > 0 ? "text-green-600" : "text-sale"}`}>
+                {product.stock > 0 ? "In stock" : "Out of stock"}
+              </dd>
+            </div>
+            {product.warranty ? (
+              <div>
+                <dt className="text-xs text-muted">Warranty</dt>
+                <dd className="mt-0.5 font-semibold text-navy">{product.warranty}</dd>
+              </div>
+            ) : null}
+          </dl>
+
           <div className="mt-5 flex items-end gap-3">
-            <p className="font-display text-4xl font-bold text-navy">{formatMoney(product.price)}</p>
+            <p className="font-display text-4xl font-bold tracking-tight text-navy">{formatMoney(product.price)}</p>
             {product.compareAtPrice && product.compareAtPrice > product.price ? (
               <p className="pb-1 text-muted line-through">{formatMoney(product.compareAtPrice)}</p>
             ) : null}
           </div>
-
-          <p className="mt-2 text-sm text-muted">
-            SKU: <span className="font-mono text-navy">{product.sku}</span> ·{" "}
-            <span className={product.stock > 0 ? "font-semibold text-green-600" : "font-semibold text-sale"}>
-              {product.stock > 0 ? "In stock" : "Out of stock"}
-            </span>{" "}
-            · Warranty: {product.warranty}
-          </p>
 
           <ul className="mt-5 space-y-1.5 pl-1 text-sm text-ink/80">
             {product.features.map((f) => (
@@ -156,42 +172,31 @@ export default function ProductDetail({
             </button>
           </div>
 
-          <div className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-            <div className="group rounded-2xl bg-white p-4 shadow-card ring-1 ring-line transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                <Truck size={16} />
-              </span>
-              <p className="mt-2 font-medium">Free Ground Shipping</p>
-              <p className="text-muted">On orders over $199 (US)</p>
-            </div>
-            <div className="group rounded-2xl bg-white p-4 shadow-card ring-1 ring-line transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                <ShieldCheck size={16} />
-              </span>
-              <p className="mt-2 font-medium">{product.warranty}</p>
-              <p className="text-muted">See warranty policy</p>
-            </div>
-            <div className="group rounded-2xl bg-white p-4 shadow-card ring-1 ring-line transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
-                <RefreshCcw size={16} />
-              </span>
-              <p className="mt-2 font-medium">30-day returns</p>
-              <p className="text-muted">RMA required</p>
-            </div>
-          </div>
+          <ul className="mt-7 divide-y divide-line rounded-2xl border border-line bg-white text-sm">
+            {[
+              { icon: Truck, title: "Free ground shipping", note: "On US orders over $199" },
+              { icon: ShieldCheck, title: product.warranty || "Warranty", note: "See warranty policy" },
+              { icon: RefreshCcw, title: "30-day returns", note: "RMA required" },
+            ].map(({ icon: Icon, title, note }) => (
+              <li key={title} className="flex items-center gap-3 px-4 py-3">
+                <Icon size={17} className="shrink-0 text-[#0066ff]" />
+                <span className="font-semibold text-navy">{title}</span>
+                <span className="ml-auto text-right text-muted">{note}</span>
+              </li>
+            ))}
+          </ul>
         </motion.div>
       </div>
 
-      <BulkInquiryForm productTitle={product.title} sku={product.sku} />
-
+      <div className="mt-14 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <motion.div
-        className="mt-12 overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-line"
+        className="overflow-hidden rounded-2xl border border-line bg-white"
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "0px 0px -10% 0px" }}
         transition={{ duration: 0.6, ease: EASE }}
       >
-        <div className="flex flex-wrap gap-1 border-b border-line bg-gradient-to-br from-brand-soft/30 to-transparent p-2">
+        <div className="flex flex-wrap gap-1 border-b border-line p-2">
           {["description", "specs", "reviews", "shipping"].map((id) => (
             <button
               key={id}
@@ -199,8 +204,8 @@ export default function ProductDetail({
               onClick={() => setTab(id)}
               className={`rounded-full px-4 py-2 text-sm font-medium capitalize transition-all duration-200 ${
                 tab === id
-                  ? "bg-navy text-white shadow-card"
-                  : "text-muted hover:bg-white hover:text-navy"
+                  ? "bg-[#0066ff] text-white"
+                  : "text-muted hover:bg-page hover:text-navy"
               }`}
             >
               {id === "specs" ? "Specifications" : id}
@@ -239,6 +244,8 @@ export default function ProductDetail({
           ) : null}
         </div>
       </motion.div>
+      <BulkInquiryForm productTitle={product.title} sku={product.sku} />
+      </div>
 
       {related.length ? (
         <section className="mt-12">
@@ -248,7 +255,7 @@ export default function ProductDetail({
             description="Hardware our customers often pair with this item."
             href={`/shop${category ? `/${category.slug}` : ""}`}
           />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {related.map((item, i) => (
               <Reveal key={item.id} delay={(i % 4) * 80}>
                 <ProductCard product={item} />

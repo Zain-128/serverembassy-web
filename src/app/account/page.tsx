@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
-  AlertTriangle, ArrowRight, ChevronRight, Heart, LayoutDashboard, LogOut, MessageSquareQuote,
+  AlertTriangle, ChevronRight, Heart, LayoutDashboard, LogOut, MessageSquareQuote,
   Package, ShoppingBag, UserPlus, Users, X,
 } from "lucide-react";
 import { formatMoney } from "@/lib/format";
 import { Skeleton } from "@/components/Skeleton";
+import PageBanner from "@/components/ui/PageBanner";
+import { StateBox } from "@/components/ui/States";
 import Pagination from "@/components/Pagination";
 import { useToast, getErrorMessage } from "@/components/Toast";
 import { useAppSelector, useAppDispatch } from "@/store";
@@ -151,29 +153,38 @@ export default function AccountPage() {
 
   if (!token) {
     return (
-      <div className="container-se py-16 text-center">
-        <div className="mx-auto max-w-md rounded-3xl border border-line bg-white p-10 shadow-card">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-brand-soft text-brand">
-            <LayoutDashboard size={26} />
-          </span>
-          <h1 className="mt-5 font-display text-2xl font-bold text-navy">Sign in required</h1>
-          <p className="mt-2 text-sm text-muted">
-            Log in to view your dashboard, orders, and invites.
-          </p>
-          <Link href="/login" className="btn btn-primary mt-6 w-full">
-            Log in <ArrowRight size={16} />
-          </Link>
+      <>
+        <PageBanner compact title="Your account" crumbs={[{ label: "Home", href: "/" }, { label: "Account" }]} />
+        <div className="container-se py-12">
+          <StateBox
+            icon={<LayoutDashboard size={26} />}
+            title="Sign in required"
+            body="Log in to view your dashboard, orders, and invites."
+            cta={{ label: "Log in", href: "/login" }}
+          />
         </div>
-      </div>
+      </>
     );
   }
 
   const loading = loadingCustomer || loadingOrders;
 
   return (
-    <div className="container-se grid gap-8 py-8 lg:grid-cols-[240px_1fr]">
+    <>
+    <PageBanner
+      compact
+      title={customer?.fullName ? `Welcome, ${customer.fullName.split(" ")[0]}` : "Your account"}
+      description={[customer?.email, customer?.company].filter(Boolean).join(" · ") || undefined}
+      crumbs={[{ label: "Home", href: "/" }, { label: "Account" }]}
+      aside={
+        <span className="rounded-full px-3.5 py-1.5 text-xs font-semibold ring-1 ring-white/30">
+          {customer?.taxExempt === "approved" ? "Tax exempt approved" : "Standard account"}
+        </span>
+      }
+    />
+    <div className="container-se grid gap-8 py-10 lg:grid-cols-[240px_minmax(0,1fr)]">
       {/* sidebar */}
-      <aside className="h-fit rounded-3xl border border-line bg-white p-3 shadow-card">
+      <aside className="h-fit rounded-2xl border border-line bg-white p-3">
         <div className="rounded-2xl bg-gradient-to-br from-navy to-navy-mid p-4 text-white">
           <div className="flex items-center gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-sm font-bold text-navy">
@@ -208,23 +219,8 @@ export default function AccountPage() {
       </aside>
 
       <div>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight text-navy">
-              {customer?.fullName ? `Welcome, ${customer.fullName.split(" ")[0]}` : "Your account"}
-            </h1>
-            <p className="mt-1 text-muted">
-              {customer?.email}
-              {customer?.company ? ` · ${customer.company}` : ""}
-            </p>
-          </div>
-          <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
-            {customer?.taxExempt === "approved" ? "Tax exempt approved" : "Standard account"}
-          </span>
-        </div>
-
         {customer && (
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-3">
             {(
               [
                 {
@@ -244,7 +240,7 @@ export default function AccountPage() {
                 },
               ] as const
             ).map(({ label, value, icon: Icon }) => (
-              <div key={label} className="group rounded-3xl border border-line bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift">
+              <div key={label} className="group rounded-2xl border border-line bg-white p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-muted">{label}</p>
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-soft text-brand">
@@ -270,7 +266,7 @@ export default function AccountPage() {
         )}
 
         {/* orders */}
-        <div id="orders" className="mt-8 overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+        <div id="orders" className="mt-8 overflow-hidden rounded-2xl border border-line bg-white">
           <div className="flex items-center justify-between border-b border-line bg-gradient-to-br from-brand-soft/40 to-transparent px-6 py-4">
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-navy">
               <ShoppingBag size={18} className="text-brand" /> Recent orders
@@ -368,5 +364,6 @@ export default function AccountPage() {
       {showDelete && <DeleteAccountModal onClose={() => setShowDelete(false)} />}
       <OrderDetailModal order={selectedOrder} onClose={() => setSelectedOrder(null)} />
     </div>
+    </>
   );
 }
