@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 
 export type ThemeMode = "dark" | "light";
 
@@ -16,19 +16,34 @@ const ThemeContext = createContext<ThemeContextType>({
   toggleTheme: () => {},
 });
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>("light");
+// The chosen theme lives in localStorage; components subscribe to it so the
+// server render (always "light") and the stored choice never mismatch.
+const THEME_KEY = "se_theme";
+const themeListeners = new Set<() => void>();
 
-  useEffect(() => {
-    const saved = localStorage.getItem("se_theme") as ThemeMode | null;
-    if (saved === "light" || saved === "dark") {
-      setThemeState(saved);
-    }
-  }, []);
+function readTheme(): ThemeMode {
+  try {
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function subscribeTheme(listener: () => void) {
+  themeListeners.add(listener);
+  return () => themeListeners.delete(listener);
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as ThemeMode);
 
   function setTheme(t: ThemeMode) {
-    setThemeState(t);
-    localStorage.setItem("se_theme", t);
+    try {
+      localStorage.setItem(THEME_KEY, t);
+    } catch {
+      /* storage may be blocked; the change still applies for this page */
+    }
+    themeListeners.forEach((l) => l());
   }
 
   function toggleTheme() {

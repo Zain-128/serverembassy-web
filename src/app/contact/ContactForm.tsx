@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState, useEffect } from "react";
+import { type FormEvent, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCreateContactMutation } from "@/store/storeApi";
 import { useToast } from "@/components/Toast";
@@ -19,10 +19,12 @@ export default function ContactForm() {
   const [emailError, setEmailError] = useState("");
   const [sendMessage, { isLoading }] = useCreateContactMutation();
 
-  useEffect(() => {
-    const s = searchParams.get("subject");
-    if (s) setSubject(s);
-  }, [searchParams]);
+  // Follow ?subject= when it changes while the form is open (e.g. header service links).
+  const [seenSubject, setSeenSubject] = useState(initialSubject);
+  if (initialSubject !== seenSubject) {
+    setSeenSubject(initialSubject);
+    if (initialSubject) setSubject(initialSubject);
+  }
 
   function handleEmailChange(val: string) {
     setEmail(val);
