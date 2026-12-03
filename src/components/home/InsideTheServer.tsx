@@ -28,10 +28,10 @@ const PARTS: Record<TeardownPart, PartInfo> = {
 function Heading({ compact = false }: { compact?: boolean }) {
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#ffcc00]">Inside the rack</p>
+      <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#ffcc00] short:lg:hidden">Inside the rack</p>
       <h2
-        className={`mt-3 font-display font-black uppercase leading-[1.02] tracking-tight text-white ${
-          compact ? "text-3xl sm:text-4xl" : "text-[clamp(1.9rem,3.2vw,3rem)]"
+        className={`mt-3 font-display font-black uppercase leading-[1.02] tracking-tight text-balance text-white ${
+          compact ? "text-3xl sm:text-4xl" : "text-[clamp(1.9rem,3.2vw,3rem)] short:mt-0 short:text-[1.65rem]"
         }`}
       >
         Every part your <span className="text-[#3d8bff]">server</span> runs on
@@ -43,7 +43,7 @@ function Heading({ compact = false }: { compact?: boolean }) {
 /** The big card describing the part currently coming out of the server. */
 function ActivePart({ part }: { part: TeardownPart | null }) {
   return (
-    <div className="relative mt-7 min-h-[188px] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur">
+    <div className="relative mt-7 min-h-[230px] overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur short:mt-4 short:min-h-[172px] short:p-4">
       <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#0066ff]/25 blur-3xl" />
       <AnimatePresence mode="wait">
         {part ? (
@@ -62,18 +62,18 @@ function ActivePart({ part }: { part: TeardownPart | null }) {
               return (
                 <>
                   <div className="flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#0066ff] text-white shadow-[0_10px_30px_rgba(0,102,255,0.45)]">
+                    <span className="grid h-12 w-12 place-items-center rounded-xl short:h-9 short:w-9 bg-[#0066ff] text-white shadow-[0_10px_30px_rgba(0,102,255,0.45)]">
                       <Icon size={22} />
                     </span>
                     <span className="font-mono text-xs text-white/45">
                       {String(n).padStart(2, "0")} / {String(TEARDOWN_PARTS.length).padStart(2, "0")}
                     </span>
                   </div>
-                  <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight text-white">{info.label}</h3>
-                  <p className="mt-1.5 text-sm text-white/60">{info.blurb}</p>
+                  <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight text-white short:mt-2.5 short:text-xl">{info.label}</h3>
+                  <p className="mt-1.5 text-sm text-white/75 short:mt-0.5">{info.blurb}</p>
                   <Link
                     href={info.href}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#0b1220] transition hover:bg-[#ffcc00]"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 short:mt-2.5 short:py-1.5 text-xs font-bold uppercase tracking-wider text-[#0b1220] transition hover:bg-[#ffcc00]"
                   >
                     Shop {info.label} <ArrowRight size={14} />
                   </Link>
@@ -83,10 +83,10 @@ function ActivePart({ part }: { part: TeardownPart | null }) {
           </motion.div>
         ) : (
           <motion.div key="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="relative">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-white/10 text-white">
+            <span className="grid h-12 w-12 place-items-center rounded-xl short:h-9 short:w-9 bg-white/10 text-white">
               <MousePointer2 size={22} />
             </span>
-            <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight text-white">Scroll to open it up</h3>
+            <h3 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight text-white short:mt-2.5 short:text-xl">Scroll to open it up</h3>
             <p className="mt-1.5 text-sm text-white/60">
               Keep scrolling and a 2U server comes apart, part by part. Each part links to what we stock for it, tested before it ships.
             </p>
@@ -121,13 +121,13 @@ function ScrollTeardown() {
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_68%_55%,rgba(0,102,255,0.3),transparent_70%)]" />
           <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000,transparent_75%)]" />
 
-          <div className="container-se relative grid h-full w-full grid-cols-[minmax(0,4fr)_minmax(0,6fr)] items-center gap-8 py-6">
+          <div className="container-se relative grid h-full w-full grid-cols-[minmax(0,4fr)_minmax(0,6fr)] items-center gap-8 py-6 short:py-3">
             <div className="max-w-md">
               <Heading />
               <ActivePart part={active} />
 
               {/* Step rail */}
-              <ol className="mt-6 flex gap-1.5" aria-label="Server parts">
+              <ol className="mt-6 flex gap-1.5 short:mt-3.5" aria-label="Server parts">
                 {TEARDOWN_PARTS.map((part) => {
                   const on = part === active;
                   const passed = active ? TEARDOWN_PARTS.indexOf(part) < TEARDOWN_PARTS.indexOf(active) : false;
@@ -139,7 +139,7 @@ function ScrollTeardown() {
                             on ? "bg-[#0066ff]" : passed ? "bg-[#0066ff]/50" : "bg-white/15 group-hover:bg-white/30"
                           }`}
                         />
-                        <span className={`mt-2 block truncate text-[10px] font-semibold uppercase tracking-wider transition-colors ${on ? "text-white" : "text-white/40 group-hover:text-white/70"}`}>
+                        <span className={`mt-2 block truncate text-[10px] short:mt-1.5 font-semibold uppercase tracking-wider transition-colors ${on ? "text-white" : "text-white/40 group-hover:text-white/70"}`}>
                           {PARTS[part].short}
                         </span>
                       </button>
@@ -150,7 +150,7 @@ function ScrollTeardown() {
             </div>
 
             <motion.div
-              className="relative h-full max-h-[720px] min-h-[380px]"
+              className="relative h-full max-h-[720px] min-h-0"
               initial={{ opacity: 0, scale: 0.94 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}

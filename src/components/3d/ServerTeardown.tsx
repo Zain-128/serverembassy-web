@@ -15,8 +15,8 @@ import { activePartAt, TEARDOWN_WINDOW, type TeardownPart } from "@/lib/teardown
 
 const BLUE = "#0066ff";
 // Brushed-steel chassis so the server reads clearly on the navy background.
-const NAVY = "#8796ad";
-const STEEL = "#5d6b82";
+const NAVY = "#b4c1d4";
+const STEEL = "#8fa0b9";
 
 
 const OFFSET: Record<TeardownPart, [number, number, number]> = {
@@ -77,7 +77,7 @@ function glowMat(glow: React.RefObject<THREE.MeshStandardMaterial[]>, color: str
       color={color}
       emissive={BLUE}
       emissiveIntensity={0}
-      metalness={0.6}
+      metalness={0.25}
       roughness={0.4}
       {...extra}
     />
@@ -96,27 +96,27 @@ function Server({ progress }: { progress: MotionValue<number> }) {
   });
 
   return (
-    <group ref={root} position={[0, -0.35, 0]} scale={0.84}>
+    <group ref={root} position={[0, -0.4, 0]} scale={0.86}>
       {/* chassis tray */}
       <RoundedBox args={[3.4, 0.08, 2.6]} radius={0.02} position={[0, -0.32, 0]}>
-        <meshStandardMaterial color={NAVY} metalness={0.85} roughness={0.3} />
+        <meshStandardMaterial color={NAVY} metalness={0.25} roughness={0.3} />
       </RoundedBox>
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * 1.68, -0.08, 0]}>
           <boxGeometry args={[0.04, 0.5, 2.6]} />
-          <meshStandardMaterial color={NAVY} metalness={0.85} roughness={0.3} />
+          <meshStandardMaterial color={NAVY} metalness={0.25} roughness={0.3} />
         </mesh>
       ))}
       {/* motherboard */}
       <mesh position={[-0.15, -0.26, -0.15]}>
         <boxGeometry args={[2.6, 0.03, 1.9]} />
-        <meshStandardMaterial color="#13795b" metalness={0.25} roughness={0.55} />
+        <meshStandardMaterial color="#1f9d76" metalness={0.25} roughness={0.55} />
       </mesh>
       {/* fan wall */}
       {Array.from({ length: 5 }).map((_, i) => (
         <mesh key={i} position={[-1.2 + i * 0.6, -0.08, 0.55]}>
           <boxGeometry args={[0.5, 0.42, 0.18]} />
-          <meshStandardMaterial color="#1c2638" metalness={0.6} roughness={0.45} />
+          <meshStandardMaterial color="#50607a" metalness={0.25} roughness={0.45} />
         </mesh>
       ))}
 
@@ -124,7 +124,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
         {(glow) => (
           <mesh position={[0, 0.2, 0]}>
             <boxGeometry args={[3.4, 0.04, 2.6]} />
-            {glowMat(glow, "#a9b6c9", { metalness: 0.9, roughness: 0.28 })}
+            {glowMat(glow, "#d3dcea", { metalness: 0.25, roughness: 0.28 })}
           </mesh>
         )}
       </Part>
@@ -136,12 +136,12 @@ function Server({ progress }: { progress: MotionValue<number> }) {
               <group key={x} position={[x, -0.12, -0.35]}>
                 <mesh>
                   <boxGeometry args={[0.5, 0.22, 0.5]} />
-                  {glowMat(glow, "#c0c8d6", { metalness: 0.95, roughness: 0.2 })}
+                  {glowMat(glow, "#c0c8d6", { metalness: 0.25, roughness: 0.2 })}
                 </mesh>
                 {Array.from({ length: 7 }).map((_, i) => (
                   <mesh key={i} position={[-0.21 + i * 0.07, 0.15, 0]}>
                     <boxGeometry args={[0.02, 0.1, 0.48]} />
-                    <meshStandardMaterial color="#d4dbe6" metalness={0.95} roughness={0.2} />
+                    <meshStandardMaterial color="#d4dbe6" metalness={0.25} roughness={0.2} />
                   </mesh>
                 ))}
               </group>
@@ -158,7 +158,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
               [0, 1, 2].map((i) => (
                 <mesh key={`${start}-${i}`} position={[start + i * 0.09, -0.12, -0.35]}>
                   <boxGeometry args={[0.03, 0.26, 0.95]} />
-                  {glowMat(glow, "#1d2a44", { metalness: 0.4, roughness: 0.4 })}
+                  {glowMat(glow, "#2f6f5c", { metalness: 0.25, roughness: 0.4 })}
                 </mesh>
               )),
             )}
@@ -172,7 +172,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
             {Array.from({ length: 8 }).map((_, i) => (
               <mesh key={i} position={[-1.4 + i * 0.4, -0.1, 1.08]}>
                 <boxGeometry args={[0.34, 0.34, 0.42]} />
-                {glowMat(glow, STEEL, { metalness: 0.8, roughness: 0.3 })}
+                {glowMat(glow, STEEL, { metalness: 0.25, roughness: 0.3 })}
               </mesh>
             ))}
           </>
@@ -203,7 +203,7 @@ function Server({ progress }: { progress: MotionValue<number> }) {
             {[0.18, -0.12].map((y) => (
               <mesh key={y} position={[1.25, y - 0.05, -0.85]}>
                 <boxGeometry args={[0.7, 0.24, 0.8]} />
-                {glowMat(glow, STEEL, { metalness: 0.85, roughness: 0.3 })}
+                {glowMat(glow, STEEL, { metalness: 0.25, roughness: 0.3 })}
               </mesh>
             ))}
           </>
@@ -221,7 +221,7 @@ export default function ServerTeardown({ progress }: { progress: MotionValue<num
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ pointerEvents: "none" }}
     >
-      <ambientLight intensity={0.7} />
+      <ambientLight intensity={1.1} />
       <hemisphereLight args={["#cfe0ff", "#0b1530", 0.9]} />
       <directionalLight position={[4, 7, 5]} intensity={2.2} />
       <pointLight position={[-4, 2, 3]} intensity={18} color={BLUE} distance={14} />

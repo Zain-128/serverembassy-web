@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useState } from "react";
 import { Cpu, Eye, GitCompareArrows, HardDrive, Heart, Server } from "lucide-react";
 import { discountPercent, formatMoney } from "@/lib/format";
 import type { Product } from "@/types/store";
 import { useIsTouch } from "@/lib/motion";
 import AddToCartButton from "@/components/AddToCartButton";
+import ProductCutout from "@/components/ProductCutout";
 import { useWishlist } from "@/lib/wishlist";
 import { useShopTools } from "@/context/ShopToolsContext";
 import { useToast } from "@/components/Toast";
@@ -61,103 +61,112 @@ export default function ProductCard({ product, compact = false }: { product: Pro
   const condition = product.condition === "Certified Refurbished" ? "Refurbished" : product.condition;
 
   const action = (active: boolean) =>
-    `grid h-8 w-8 place-items-center rounded-full transition ${
-      active ? "bg-[#0066ff] text-white" : "bg-[#ffffff] text-slate-600 shadow-sm hover:bg-[#0066ff] hover:text-white"
+    `grid h-8 w-8 place-items-center rounded-full backdrop-blur-md transition ${
+      active
+        ? "bg-[#0066ff] text-white"
+        : dark
+          ? "bg-white/15 text-white hover:bg-[#0066ff]"
+          : "bg-[#ffffff]/80 text-slate-700 hover:bg-[#0066ff] hover:text-white"
     }`;
   const reveal = touch ? "" : "opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100";
 
   return (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border transition-[border-color,box-shadow] duration-300 ${
+      className={`group relative isolate flex h-full flex-col overflow-hidden rounded-[20px] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 ${
         dark
-          ? "border-white/10 bg-[#0e1728] hover:border-[#3d8bff]/70"
-          : "border-[#e0e8f4] bg-[#ffffff] hover:border-[#0066ff]/50 hover:shadow-[0_16px_36px_-18px_rgba(14,36,71,0.35)]"
+          ? "bg-[linear-gradient(180deg,#14294d_0%,#0d1a32_58%,#0b1528_100%)] hover:shadow-[0_24px_50px_-20px_rgba(0,102,255,0.6)]"
+          : "bg-[linear-gradient(180deg,#e9f1fe_0%,#f7faff_58%,#ffffff_100%)] shadow-[0_1px_3px_rgba(14,36,71,0.1)] hover:shadow-[0_24px_46px_-22px_rgba(14,36,71,0.4)]"
       }`}
     >
-      <div className={`relative ${dark ? "bg-[#e6ebf3]" : "bg-[#f3f6fb]"}`}>
-        <Link href={href} aria-label={product.title} className={`relative block ${compact ? "aspect-[4/3]" : "aspect-[16/10]"}`}>
-          {image && !imgFailed ? (
-            <Image
-              src={image}
-              alt={product.title}
-              fill
-              sizes={compact ? "(min-width: 1024px) 16vw, 45vw" : "(min-width: 1024px) 25vw, 50vw"}
-              className={`object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05] ${compact ? "p-3" : "p-3 sm:p-5"}`}
-              onError={() => setImgFailed(true)}
-            />
-          ) : (
-            <Fallback product={product} />
-          )}
-        </Link>
+      {/* light behind the product, so dark hardware stands out */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 top-0 -z-10 aspect-[16/11] transition-opacity duration-500 ${
+          dark
+            ? "bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,rgba(130,178,255,0.68),rgba(70,130,240,0.3)_52%,transparent)] opacity-85 group-hover:opacity-100"
+            : "bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,#ffffff,transparent)]"
+        }`}
+      />
 
-        <div className="absolute right-2 top-2 flex gap-1.5">
-          {!compact ? (
-            <div className={`hidden gap-1.5 sm:flex ${reveal}`}>
-              <button type="button" onClick={() => openQuickView(product)} className={action(false)} aria-label="Quick view" title="Quick view">
-                <Eye size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (toggleCompare(product) === "full") toast("You can compare up to 4 products.", "warning");
-                }}
-                className={action(comparing)}
-                aria-label={comparing ? "Remove from compare" : "Add to compare"}
-                aria-pressed={comparing}
-                title="Compare"
-              >
-                <GitCompareArrows size={14} />
-              </button>
-            </div>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => toggle(product.id, product.title)}
-            className={`${action(favorited)} ${favorited ? "" : reveal}`}
-            aria-label={favorited ? "Remove from wishlist" : "Save to wishlist"}
-            aria-pressed={favorited}
-            title={favorited ? "Saved" : "Save"}
-          >
-            <Heart size={14} className={favorited ? "fill-current" : ""} />
-          </button>
-        </div>
+      <Link href={href} aria-label={product.title} className={`relative block ${compact ? "aspect-[4/3]" : "aspect-[16/11]"}`}>
+        {image && !imgFailed ? (
+          <ProductCutout
+            src={image}
+            alt={product.title}
+            onMissing={() => setImgFailed(true)}
+            className={`absolute ${compact ? "inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)]" : "inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] sm:inset-x-8 sm:inset-y-6 sm:h-[calc(100%-3rem)] sm:w-[calc(100%-4rem)]"} drop-shadow-[0_14px_14px_rgba(3,8,22,0.4)] group-hover:scale-[1.06]`}
+          />
+        ) : (
+          <Fallback product={product} />
+        )}
+      </Link>
+
+      {off > 0 ? (
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#ffcc00] px-2 py-0.5 text-[11px] font-bold text-[#0b1220]">-{off}%</span>
+      ) : null}
+
+      <div className="absolute right-2.5 top-2.5 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => toggle(product.id, product.title)}
+          className={`${action(favorited)} ${favorited ? "" : reveal}`}
+          aria-label={favorited ? "Remove from wishlist" : "Save to wishlist"}
+          aria-pressed={favorited}
+          title={favorited ? "Saved" : "Save"}
+        >
+          <Heart size={14} className={favorited ? "fill-current" : ""} />
+        </button>
+        {!compact ? (
+          <div className={`hidden flex-col gap-1.5 sm:flex ${comparing ? "" : reveal}`}>
+            <button type="button" onClick={() => openQuickView(product)} className={action(false)} aria-label="Quick view" title="Quick view">
+              <Eye size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (toggleCompare(product) === "full") toast("You can compare up to 4 products.", "warning");
+              }}
+              className={action(comparing)}
+              aria-label={comparing ? "Remove from compare" : "Add to compare"}
+              aria-pressed={comparing}
+              title="Compare"
+            >
+              <GitCompareArrows size={14} />
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      <div className={`flex flex-1 flex-col ${compact ? "p-3" : "p-3 sm:p-4"}`}>
-        <h3 className={`line-clamp-2 font-semibold leading-snug tracking-normal ${compact ? "text-[13px]" : "text-[13px] sm:text-[15px]"} ${dark ? "text-white" : "text-[#0b1220]"}`}>
-          <Link href={href} title={product.title} className="transition-colors hover:text-[#0066ff]">
+      <div className={`flex flex-1 flex-col ${compact ? "px-3.5 pb-3.5" : "px-3.5 pb-3.5 sm:px-5 sm:pb-5"}`}>
+        <h3
+          className={`line-clamp-2 font-semibold leading-snug tracking-normal ${compact ? "text-[13px]" : "text-[13px] sm:text-[15px]"} ${
+            dark ? "text-white" : "text-[#0b1220]"
+          }`}
+        >
+          <Link href={href} title={product.title} className="transition-colors hover:text-[#3d8bff]">
             {shortTitle(product)}
           </Link>
         </h3>
-        <p className={`mt-1 truncate font-mono text-[11px] ${quiet}`}>{product.sku}</p>
+        <p className={`mt-1 truncate text-xs ${quiet}`}>
+          {product.sku}
+          {condition && !compact ? <span className="hidden sm:inline"> · {condition}</span> : null}
+        </p>
 
-        <div className="mt-auto pt-3">
-          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className={`font-display font-bold leading-none tracking-tight ${compact ? "text-lg" : "text-lg sm:text-xl"} ${dark ? "text-white" : "text-[#0b1220]"}`}>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+          <p className="min-w-0">
+            {off > 0 && product.compareAtPrice ? (
+              <span className={`block text-xs leading-none line-through ${quiet}`}>{formatMoney(product.compareAtPrice)}</span>
+            ) : null}
+            <span className={`mt-1 block font-display font-bold leading-none tracking-tight ${compact ? "text-lg" : "text-lg sm:text-[22px]"} ${dark ? "text-white" : "text-[#0b1220]"}`}>
               {formatMoney(product.price)}
             </span>
-            {off > 0 && product.compareAtPrice ? (
-              <>
-                <span className={`text-xs line-through ${quiet}`}>{formatMoney(product.compareAtPrice)}</span>
-                {!compact ? <span className={`text-xs font-bold ${dark ? "text-[#ff8a8a]" : "text-sale"}`}>{off}% off</span> : null}
-              </>
-            ) : null}
+            {!inStock ? <span className="mt-1 block text-xs font-semibold text-amber-500">Request quote</span> : null}
           </p>
-          {!compact ? (
-            <p className={`mt-1.5 flex items-center gap-1.5 text-xs ${quiet}`}>
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${inStock ? "bg-emerald-500" : "bg-amber-500"}`} />
-              <span className="truncate">
-                {inStock ? "In stock" : "Request quote"}
-                {condition ? `, ${condition.toLowerCase()}` : ""}
-              </span>
-            </p>
-          ) : null}
           <AddToCartButton
             productId={product.id}
             label="Add to cart"
-            className={`mt-3 flex w-full items-center justify-center rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors hover:bg-[#0066ff] hover:text-white ${
-              dark ? "bg-[#17305c] text-white" : "bg-[#e8f0fe] text-[#0052cc]"
-            }`}
+            iconOnly
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0066ff] text-white transition hover:scale-105 hover:bg-[#0052cc] active:scale-95"
           />
         </div>
       </div>

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 /* dark: follows the site's own theme toggle, not the OS setting. */
+/* Laptops where the browser leaves little height under the header. */
+@custom-variant short (@media (max-height: 680px));
+
 @custom-variant dark (&:where(.theme-dark, .theme-dark *));
 
 @theme {
