@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -10,9 +10,11 @@ import {
   CreditCard,
   Landmark,
   Lock,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Tag,
+  Truck,
 } from "lucide-react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
@@ -26,16 +28,30 @@ import { formatMoney } from "@/lib/format";
 import {
   useCreateOrderMutation,
   useCreatePaymentIntentMutation,
+  useGetShippingRatesMutation,
   useValidateCouponMutation,
 } from "@/store/storeApi";
 import { useAppSelector } from "@/store";
-import type { CustomerOrder } from "@/types/store";
+import type { CustomerOrder, ShippingRateOption, ShippingRatesResponse } from "@/types/store";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/components/Toast";
-import { TextField } from "@/components/ui/fields";
+import { SelectField, TextField } from "@/components/ui/fields";
 import { StateBox } from "@/components/ui/States";
 import PageBanner from "@/components/ui/PageBanner";
 import CheckoutSteps from "@/components/ui/CheckoutSteps";
+
+const SHIPPING_COUNTRIES = [
+  { code: "US", label: "United States (US)" },
+  { code: "CA", label: "Canada (CA)" },
+  { code: "GB", label: "United Kingdom (GB)" },
+  { code: "DE", label: "Germany (DE)" },
+  { code: "AE", label: "United Arab Emirates (AE)" },
+  { code: "AU", label: "Australia (AU)" },
+  { code: "FR", label: "France (FR)" },
+  { code: "NL", label: "Netherlands (NL)" },
+  { code: "SG", label: "Singapore (SG)" },
+  { code: "JP", label: "Japan (JP)" },
+];
 
 const stripePublishableKey =
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ||
@@ -73,7 +89,7 @@ type PaymentMethodId = PaymentOption["id"];
 function CheckoutForm() {
   const stripe = useStripe();
   const elements = useElements();
-  const { lines, subtotal, shipping, tax, total, clear } = useCart();
+  const { lines, subtotal, shipping, tax, clear } = useCart();
   const loggedInCustomer = useAppSelector((s) => s.auth.customer);
   const customerId = loggedInCustomer?.id;
   const router = useRouter();
@@ -88,11 +104,75 @@ function CheckoutForm() {
   const [accountPassword, setAccountPassword] = useState("");
   const [processing, setProcessing] = useState(false);
 
+  // Structured shipping address fields for live FedEx rate quotes
+  const [streetAddress, setStreetAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [stateCode, setStateCode] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [country, setCountry] = useState("US");
+  const [residential, setResidential] = useState(false);
+
+  // Live FedEx shipping quote state
+  const [shippingQuote, setShippingQuote] = useState<ShippingRatesResponse | null>(null);
+  const [selectedRateCode, setSelectedRateCode] = useState<string>("");
+  const lastFetchedKeyRef = useRef<string>("");
+
   const [createOrder, { isLoading: creatingOrder }] = useCreateOrderMutation();
   const [createPaymentIntent] = useCreatePaymentIntentMutation();
   const [validateCoupon] = useValidateCouponMutation();
+  const [fetchShippingRates, { isLoading: loadingRates }] = useGetShippingRatesMutation();
 
   const loading = processing || creatingOrder;
+  const selectedRate: ShippingRateOption | undefined =
+    shippingQuote?.rates.find((r) => r.code === selectedRateCode) ?? shippingQuote?.rates[0];
+  const effectiveShipping = selectedRate ? selectedRate.amount : shipping;
+  const finalTotal = Math.max(0, subtotal + effectiveShipping + tax - discount);
+
+  const calculateShipping = useCallback(
+    async (force = false) => {
+      if (lines.length === 0) return;
+      const cleanZip = postalCode.trim();
+      const cartSig = lines.map((l) => `${l.product.id}:${l.qty}`).join(",");
+      const key = `${cartSig}|${cleanZip}|${stateCode.trim()}|${country}|${residential}`;
+      if (!force && key === lastFetchedKeyRef.current) return;
+      lastFetchedKeyRef.current = key;
+
+      try {
+        const res = await fetchShippingRates({
+          items: lines.map(({ product, qty }) => ({ productId: product.id, qty })),
+          shippingAddress: {
+            streetAddress: streetAddress.trim() || undefined,
+            city: city.trim() || undefined,
+            state: stateCode.trim() || undefined,
+            postalCode: cleanZip || undefined,
+            country,
+            residential,
+          },
+        }).unwrap();
+
+        setShippingQuote(res);
+        if (res.rates.length > 0) {
+          setSelectedRateCode((prev) => {
+            const kept = res.rates.find((r) => r.code === prev);
+            return (kept ?? res.rates[0]).code;
+          });
+        }
+      } catch (err) {
+        console.warn("Shipping rate quote unavailable, keeping policy rate:", err);
+      }
+    },
+    [city, country, fetchShippingRates, lines, postalCode, residential, stateCode, streetAddress],
+  );
+
+  // Auto-calculate shipping rates when ZIP / country / cart changes
+  useEffect(() => {
+    if (lines.length === 0) return;
+    if (postalCode.trim().length > 0 && postalCode.trim().length < 3) return;
+    const timer = setTimeout(() => {
+      void calculateShipping(false);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [calculateShipping, lines.length, postalCode]);
 
   async function applyCoupon() {
     const code = coupon.trim().toUpperCase();
@@ -126,23 +206,40 @@ function CheckoutForm() {
     const lastName = String(fd.get("lastName") ?? "").trim();
     const phone = String(fd.get("phone") ?? "").trim();
     const company = String(fd.get("company") ?? "").trim();
-    const streetAddress = String(fd.get("address") ?? "").trim();
+    const cleanStreet = streetAddress.trim();
+    const cleanCity = city.trim();
+    const cleanState = stateCode.trim();
+    const cleanPostal = postalCode.trim();
 
-    if (!email || !firstName || !streetAddress) {
-      toast("Please complete all required shipping fields.", "error");
+    if (!email || !firstName || !cleanStreet || !cleanCity || !cleanPostal || !phone) {
+      toast("Please complete all required shipping & contact fields.", "error");
       return;
     }
+
+    const formattedAddress = [
+      cleanStreet,
+      [cleanCity, cleanState, cleanPostal].filter(Boolean).join(", "),
+      country,
+    ]
+      .filter(Boolean)
+      .join(", ");
 
     const address = {
       firstName,
       lastName,
+      fullName: `${firstName} ${lastName}`.trim(),
       email,
       phone,
       company,
-      address: streetAddress,
+      address: formattedAddress,
+      streetAddress: cleanStreet,
+      city: cleanCity,
+      state: cleanState,
+      postalCode: cleanPostal,
+      country,
+      residential,
     };
 
-    const finalTotal = Math.max(0, total - discount);
     setProcessing(true);
 
     try {
@@ -169,6 +266,7 @@ function CheckoutForm() {
           metadata: {
             email,
             customerName: `${firstName} ${lastName}`.trim(),
+            shippingMethod: selectedRate?.code || "STANDARD_GROUND",
           },
         }).unwrap();
 
@@ -185,7 +283,11 @@ function CheckoutForm() {
               email,
               phone: phone || undefined,
               address: {
-                line1: streetAddress,
+                line1: cleanStreet,
+                city: cleanCity,
+                state: cleanState || undefined,
+                postal_code: cleanPostal,
+                country,
               },
             },
           },
@@ -211,6 +313,7 @@ function CheckoutForm() {
         email,
         paymentMethod: method === "stripe" ? "card" : "wire",
         paymentIntentId,
+        shippingMethodCode: selectedRate?.code,
         billingAddress: address,
         shippingAddress: address,
         customerId,
@@ -263,9 +366,10 @@ function CheckoutForm() {
   }
 
   if (orderNumber || bookedOrder) {
-    const displayTotal = bookedOrder ? bookedOrder.total : Math.max(0, total - discount);
+    const displayTotal = bookedOrder ? bookedOrder.total : finalTotal;
     const displayMethod = bookedOrder ? bookedOrder.paymentMethod : method;
     const displayStatus = bookedOrder ? bookedOrder.paymentStatus : (displayMethod === "wire" ? "pending" : "paid");
+    const confirmedShippingMethod = bookedOrder?.shippingMethodName || selectedRate?.serviceName;
 
     return (
       <div className="container-se py-16">
@@ -295,6 +399,12 @@ function CheckoutForm() {
                 {displayMethod === "wire" ? "Bank Wire / ACH" : "Credit / Debit Card (Stripe)"}
               </span>
             </div>
+            {confirmedShippingMethod ? (
+              <div className="flex justify-between">
+                <span className="text-muted">Shipping method</span>
+                <span className="font-semibold text-navy">{confirmedShippingMethod}</span>
+              </div>
+            ) : null}
             <div className="flex justify-between">
               <span className="text-muted">Payment status</span>
               <span className={`font-semibold capitalize ${displayStatus === "paid" ? "text-green-700" : "text-amber-700"}`}>
@@ -369,7 +479,61 @@ function CheckoutForm() {
               <TextField label="Company (Optional)" name="company" placeholder="Acme Enterprise Inc." defaultValue={loggedInCustomer?.company || ""} />
               <TextField label="Phone" name="phone" required placeholder="(321) 555-0199" defaultValue={loggedInCustomer?.phone || ""} />
               <TextField label="Email address" name="email" type="email" required placeholder="jane@enterprise.com" className="sm:col-span-2" defaultValue={loggedInCustomer?.email || ""} />
-              <TextField label="Street Address" name="address" required placeholder="123 Technology Park Blvd, Suite 400" className="sm:col-span-2" />
+              <TextField
+                label="Street Address"
+                name="streetAddress"
+                required
+                placeholder="123 Technology Park Blvd, Suite 400"
+                className="sm:col-span-2"
+                value={streetAddress}
+                onChange={(e) => setStreetAddress(e.target.value)}
+              />
+              <TextField
+                label="City"
+                name="city"
+                required
+                placeholder="Orlando"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
+              <TextField
+                label="State / Province"
+                name="state"
+                required={country === "US" || country === "CA"}
+                placeholder="FL"
+                value={stateCode}
+                onChange={(e) => setStateCode(e.target.value)}
+              />
+              <TextField
+                label="ZIP / Postal Code"
+                name="postalCode"
+                required
+                placeholder="32804"
+                hint="Required to calculate live FedEx shipping rates."
+                value={postalCode}
+                onChange={(e) => setPostalCode(e.target.value)}
+              />
+              <SelectField
+                label="Country"
+                name="country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+              >
+                {SHIPPING_COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </SelectField>
+              <label className="sm:col-span-2 flex items-center gap-2 text-xs font-medium text-navy cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={residential}
+                  onChange={(e) => setResidential(e.target.checked)}
+                  className="accent-brand rounded"
+                />
+                <span>This is a residential delivery address (FedEx Home Delivery)</span>
+              </label>
             </div>
 
             {/* Account Creation Options */}
@@ -409,11 +573,136 @@ function CheckoutForm() {
             </div>
           </section>
 
+          {/* 2. Shipping Method */}
+          <section className="rounded-2xl border border-line bg-white p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-navy">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0066ff] text-xs font-bold text-white">
+                  2
+                </span>
+                Shipping Method
+              </h2>
+              <div className="flex items-center gap-2">
+                {shippingQuote?.liveRates ? (
+                  <span className="rounded-full bg-green-50 border border-green-200 px-2.5 py-0.5 text-[11px] font-semibold text-green-700">
+                    FedEx Live Rates · {shippingQuote.totalWeightLbs} lbs
+                  </span>
+                ) : shippingQuote ? (
+                  <span className="rounded-full bg-page px-2.5 py-0.5 text-[11px] font-medium text-muted">
+                    Est. Weight: {shippingQuote.totalWeightLbs} lbs
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => void calculateShipping(true)}
+                  disabled={loadingRates}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-navy hover:bg-page transition disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw size={12} className={loadingRates ? "animate-spin" : ""} />
+                  {loadingRates ? "Calculating..." : "Refresh Rates"}
+                </button>
+              </div>
+            </div>
+
+            {shippingQuote?.message ? (
+              <p className="mt-3 text-xs text-muted">{shippingQuote.message}</p>
+            ) : null}
+
+            <div className="mt-4 space-y-2.5" role="radiogroup" aria-label="Shipping method">
+              {loadingRates && !shippingQuote ? (
+                <div className="rounded-2xl border border-line p-4 text-xs text-muted flex items-center gap-2">
+                  <RefreshCw size={14} className="animate-spin text-brand" />
+                  Fetching shipping rates for your order...
+                </div>
+              ) : (shippingQuote?.rates ?? []).length > 0 ? (
+                shippingQuote!.rates.map((rate) => {
+                  const isSelected = (selectedRate?.code ?? "") === rate.code;
+                  return (
+                    <label
+                      key={rate.code}
+                      className={`flex items-center justify-between gap-3 rounded-2xl border-2 p-4 transition cursor-pointer ${
+                        isSelected
+                          ? "border-brand bg-brand-soft/40 shadow-sm"
+                          : "border-line bg-page/40 hover:border-line/80"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <input
+                          type="radio"
+                          name="shippingMethod"
+                          value={rate.code}
+                          checked={isSelected}
+                          onChange={() => setSelectedRateCode(rate.code)}
+                          className="h-4 w-4 shrink-0 accent-brand"
+                        />
+                        <span
+                          className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+                            isSelected ? "bg-[#0066ff] text-white" : "bg-white text-muted border border-line"
+                          }`}
+                        >
+                          <Truck size={18} />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-navy">{rate.serviceName}</span>
+                            <span className="rounded-md bg-white border border-line px-1.5 py-0.5 text-[10px] font-semibold uppercase text-muted">
+                              {rate.carrier}
+                            </span>
+                          </div>
+                          {rate.estimatedDelivery || rate.transitDays ? (
+                            <p className="text-xs text-muted mt-0.5">
+                              {rate.transitDays ? `${rate.transitDays}` : ""}
+                              {rate.transitDays && rate.estimatedDelivery ? " · " : ""}
+                              {rate.estimatedDelivery ? `Est. delivery: ${rate.estimatedDelivery}` : ""}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        {rate.isFree ? (
+                          <div className="flex flex-col items-end">
+                            <span className="text-sm font-bold text-green-700">FREE</span>
+                            {rate.originalAmount != null && rate.originalAmount > 0 ? (
+                              <span className="text-[11px] line-through text-muted">
+                                {formatMoney(rate.originalAmount)}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : (
+                          <span className="text-sm font-bold text-navy">{formatMoney(rate.amount)}</span>
+                        )}
+                      </div>
+                    </label>
+                  );
+                })
+              ) : (
+                <div className="flex items-center justify-between rounded-2xl border-2 border-brand bg-brand-soft/40 p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0066ff] text-white">
+                      <Truck size={18} />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-navy">
+                        {shipping === 0 ? "Free Ground Shipping" : "Standard Ground Shipping"}
+                      </p>
+                      <p className="text-xs text-muted">
+                        Enter your ZIP / postal code above for live FedEx options.
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-navy">
+                    {shipping === 0 ? "FREE" : formatMoney(shipping)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </section>
+
           {/* Payment Method */}
           <section className="rounded-2xl border border-line bg-white p-6">
             <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-navy">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-[#0066ff] text-xs font-bold text-white">
-                2
+                3
               </span>
               Payment Method
             </h2>
@@ -553,9 +842,11 @@ function CheckoutForm() {
               <span className="text-muted">Subtotal</span>
               <span>{formatMoney(subtotal)}</span>
             </div>
-            <div className="flex justify-between">
-              <span className="text-muted">Shipping</span>
-              <span>{shipping === 0 ? "Free Ground Shipping" : formatMoney(shipping)}</span>
+            <div className="flex justify-between gap-2">
+              <span className="text-muted">
+                Shipping{selectedRate ? ` (${selectedRate.serviceName})` : ""}
+              </span>
+              <span className="shrink-0">{effectiveShipping === 0 ? "Free" : formatMoney(effectiveShipping)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted">Estimated Tax</span>
@@ -569,7 +860,7 @@ function CheckoutForm() {
             ) : null}
             <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-navy">
               <span>Total</span>
-              <span className="text-brand">{formatMoney(Math.max(0, total - discount))}</span>
+              <span className="text-brand">{formatMoney(finalTotal)}</span>
             </div>
           </div>
 
@@ -582,7 +873,7 @@ function CheckoutForm() {
               "Processing Order..."
             ) : (
               <>
-                {method === "wire" ? "Place B2B Wire Order" : "Pay Now"} · {formatMoney(Math.max(0, total - discount))}
+                {method === "wire" ? "Place B2B Wire Order" : "Pay Now"} · {formatMoney(finalTotal)}
                 <ArrowRight
                   size={16}
                   className="transition-transform duration-300 group-hover:translate-x-1"

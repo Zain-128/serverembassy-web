@@ -1,11 +1,21 @@
 import type { Product } from "@/types/store";
 
+const DEFAULT_SITE_URL = "https://powerlinedevices.com";
+
 export function getSiteUrl() {
   const url = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (!url || url.includes("vercel.app")) {
-    return "https://powerlinedevices.com";
+    return DEFAULT_SITE_URL;
   }
-  return url.replace(/\/$/, "");
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return url.replace(/\/$/, "");
+    }
+  } catch {
+    // Ignore malformed NEXT_PUBLIC_SITE_URL and use canonical domain
+  }
+  return DEFAULT_SITE_URL;
 }
 
 export function absoluteUrl(path: string) {

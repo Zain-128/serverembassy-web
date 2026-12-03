@@ -1,5 +1,17 @@
+const DEFAULT_API_URL = "https://beige-stinkbug-901950.hostingersite.com";
+
 export function getApiUrl() {
-  return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+  const url = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!url) return DEFAULT_API_URL;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return url.replace(/\/$/, "");
+    }
+  } catch {
+    // Ignore malformed NEXT_PUBLIC_API_URL and use live API fallback
+  }
+  return DEFAULT_API_URL;
 }
 
 export function storeApi(path: string) {

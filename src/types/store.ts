@@ -98,6 +98,31 @@ export type ProductListResult = {
   totalPages: number;
 };
 
+export type ShippingRateOption = {
+  code: string;
+  carrier: string;
+  serviceName: string;
+  amount: number;
+  originalAmount?: number;
+  currency: string;
+  estimatedDelivery?: string;
+  transitDays?: string;
+  isFree?: boolean;
+  isFallback?: boolean;
+};
+
+export type ShippingRatesResponse = {
+  store: string;
+  configured: boolean;
+  liveRates: boolean;
+  fallbackUsed: boolean;
+  message?: string;
+  totalWeightLbs: number;
+  freeShippingThreshold: number;
+  freeShippingUnlocked: boolean;
+  rates: ShippingRateOption[];
+};
+
 export type CustomerOrder = {
   id: string;
   orderNumber: string;
@@ -108,6 +133,8 @@ export type CustomerOrder = {
   discount?: number;
   couponCode?: string;
   shippingCost: number;
+  shippingMethodCode?: string;
+  shippingMethodName?: string;
   tax: number;
   total: number;
   placedAt: string;
@@ -117,6 +144,12 @@ export type CustomerOrder = {
     email?: string;
     phone?: string;
     address?: string;
+    streetAddress?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+    country?: string;
+    residential?: boolean;
     company?: string;
   };
   shipments?: Array<{

@@ -19,6 +19,7 @@ import type {
   InviteLeaderboardEntry,
   Product,
   ProductListResult,
+  ShippingRatesResponse,
   StoreSettings,
 } from "@/types/store";
 
@@ -43,10 +44,23 @@ export type CheckoutPayload = {
   password?: string;
   paymentMethod: "stripe" | "cod" | "card" | "paypal" | "wire" | "purchase_order" | "net_terms";
   paymentIntentId?: string;
+  shippingMethodCode?: string;
   billingAddress: Record<string, unknown>;
   shippingAddress: Record<string, unknown>;
   items: Array<{ productId: string; qty: number }>;
   couponCode?: string;
+};
+
+export type ShippingRatesPayload = {
+  items: Array<{ productId?: string; sku?: string; qty: number }>;
+  shippingAddress: {
+    streetAddress?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+    country?: string;
+    residential?: boolean;
+  };
 };
 
 function toQuery(params: Record<string, string | number | boolean | undefined>) {
@@ -183,6 +197,13 @@ export const storeApi = createApi({
     >({
       query: (body) => ({ url: "/store/coupons/validate", method: "POST", body }),
     }),
+    getShippingRates: builder.mutation<ShippingRatesResponse, ShippingRatesPayload>({
+      query: (body) => ({
+        url: "/checkout/shipping-rates",
+        method: "POST",
+        body: { store: "powerline", ...body },
+      }),
+    }),
     getInviteLeaderboard: builder.query<InviteLeaderboardEntry[], void>({
       query: () => "/store/invite-leaderboard",
     }),
@@ -207,5 +228,6 @@ export const {
   useSubscribeNewsletterMutation,
   useCreateContactMutation,
   useValidateCouponMutation,
+  useGetShippingRatesMutation,
   useGetInviteLeaderboardQuery,
 } = storeApi;

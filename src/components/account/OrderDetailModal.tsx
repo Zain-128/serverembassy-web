@@ -276,9 +276,9 @@ export default function OrderDetailModal({ order, onClose }: OrderDetailModalPro
                   <span className="font-medium">-{formatMoney(order.discount)}</span>
                 </div>
               ) : null}
-              <div className="flex justify-between text-muted">
-                <span>Shipping Fee</span>
-                <span className="font-medium text-navy">
+              <div className="flex justify-between text-muted gap-2">
+                <span>Shipping Fee{order.shippingMethodName ? ` (${order.shippingMethodName})` : ""}</span>
+                <span className="font-medium text-navy shrink-0">
                   {order.shippingCost > 0 ? formatMoney(order.shippingCost) : "FREE"}
                 </span>
               </div>
