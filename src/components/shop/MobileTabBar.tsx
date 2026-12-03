@@ -16,7 +16,7 @@ export default function MobileTabBar() {
 
   const item = (active: boolean) =>
     `relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold uppercase tracking-wide transition ${
-      active ? "text-[#0066ff]" : "text-slate-500"
+      active ? "text-[#0066ff] dark:text-[#5c9dff]" : "text-slate-500 dark:text-white/60"
     }`;
 
   const badge = (n: number) =>
@@ -29,7 +29,7 @@ export default function MobileTabBar() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-0 z-[60] flex border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-[60] flex border-t border-gray-200 bg-white/95 dark:border-white/10 dark:bg-[#05070c]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <Link href="/" className={item(pathname === "/")}>
         <Home size={20} /> Home

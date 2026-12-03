@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Banner, Product } from "@/types/store";
 import dynamic from "next/dynamic";
 import { EASE } from "@/lib/motion";
-import { prefersLiteVisuals } from "@/lib/useNearViewport";
+import { prefersLiteVisuals } from "@/lib/liteVisuals";
 import { useClientValue } from "@/lib/clientValue";
 
 const HeroBladeField = dynamic(() => import("@/components/3d/HeroBladeField"), { ssr: false });

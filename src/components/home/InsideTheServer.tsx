@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { ArrowRight, Cpu, HardDrive, MemoryStick, MousePointer2, Network, Plug, Server, SquareStack } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { activePartAt, TEARDOWN_PARTS, TEARDOWN_WINDOW, type TeardownPart } from "@/lib/teardown";
-import { prefersLiteVisuals } from "@/lib/useNearViewport";
+import { prefersLiteVisuals } from "@/lib/liteVisuals";
 import { useClientValue } from "@/lib/clientValue";
 import { EASE } from "@/lib/motion";
 

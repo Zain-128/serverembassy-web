@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import { Cpu, Eye, GitCompareArrows, HardDrive, Heart, Server, Star } from "lucide-react";
+import { Cpu, Eye, GitCompareArrows, HardDrive, Heart, Server } from "lucide-react";
 import { discountPercent, formatMoney } from "@/lib/format";
 import type { Product } from "@/types/store";
 import { useIsTouch } from "@/lib/motion";
@@ -18,6 +18,13 @@ function primaryImage(product: Product) {
   return product.image || product.images?.find((img) => img.isPrimary)?.url || product.images?.[0]?.url;
 }
 
+/** Catalog titles repeat the part number first ("ABC123 - Micron 512MB…"); the card shows it separately. */
+function shortTitle(product: Product) {
+  const { title, sku } = product;
+  if (!title.toLowerCase().startsWith(sku.toLowerCase())) return title;
+  return title.slice(sku.length).replace(/^[\s\-–—:|,]+/, "") || title;
+}
+
 function Fallback({ product }: { product: Product }) {
   const slug = product.category?.slug?.toLowerCase() ?? "";
   const Icon = /drive|hdd|ssd|storage/.test(slug) ? HardDrive : /cpu|processor|memory/.test(slug) ? Cpu : Server;
@@ -28,12 +35,6 @@ function Fallback({ product }: { product: Product }) {
     </div>
   );
 }
-
-const CONDITION_STYLE: Record<string, string> = {
-  New: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  "Certified Refurbished": "bg-blue-50 text-[#0066ff] ring-blue-200",
-  Used: "bg-amber-50 text-amber-700 ring-amber-200",
-};
 
 /**
  * Product tile used across the shop, homepage sections and related products.
@@ -56,34 +57,32 @@ export default function ProductCard({ product, compact = false }: { product: Pro
   const [imgFailed, setImgFailed] = useState(false);
   const image = primaryImage(product);
   const inStock = product.stock > 0;
-  const showRating = (product.rating ?? 0) > 0 && (product.reviewCount ?? 0) > 0;
+  const quiet = dark ? "text-[#93a3bd]" : "text-slate-500";
   const condition = product.condition === "Certified Refurbished" ? "Refurbished" : product.condition;
 
   const action = (active: boolean) =>
-    `grid h-8 w-8 place-items-center rounded-full shadow-sm ring-1 backdrop-blur transition hover:scale-110 ${
-      active
-        ? "bg-[#0066ff] text-white ring-[#0066ff]"
-        : "bg-white/95 text-slate-600 ring-black/5 hover:bg-[#0066ff] hover:text-white"
+    `grid h-8 w-8 place-items-center rounded-full transition ${
+      active ? "bg-[#0066ff] text-white" : "bg-[#ffffff] text-slate-600 shadow-sm hover:bg-[#0066ff] hover:text-white"
     }`;
+  const reveal = touch ? "" : "opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100";
 
   return (
     <article
-      className={`group relative flex h-full flex-col rounded-2xl p-2 ring-1 transition-all duration-300 hover:-translate-y-1 ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border transition-[border-color,box-shadow] duration-300 ${
         dark
-          ? "bg-[#0b1220] ring-white/10 hover:ring-[#0066ff]/60 hover:shadow-[0_24px_50px_-20px_rgba(0,102,255,0.45)]"
-          : "bg-white ring-[#e3eaf5] shadow-[0_1px_2px_rgba(14,36,71,0.04)] hover:ring-[#0066ff]/35 hover:shadow-[0_24px_50px_-22px_rgba(14,36,71,0.28)]"
+          ? "border-white/10 bg-[#0e1728] hover:border-[#3d8bff]/70"
+          : "border-[#e0e8f4] bg-[#ffffff] hover:border-[#0066ff]/50 hover:shadow-[0_16px_36px_-18px_rgba(14,36,71,0.35)]"
       }`}
     >
-      {/* Image well */}
-      <div className="relative overflow-hidden rounded-xl bg-gradient-to-b from-[#f6f9fe] to-[#edf2fa]">
-        <Link href={href} aria-label={product.title} className="relative block aspect-square">
+      <div className={`relative ${dark ? "bg-[#e6ebf3]" : "bg-[#f3f6fb]"}`}>
+        <Link href={href} aria-label={product.title} className={`relative block ${compact ? "aspect-[4/3]" : "aspect-[16/10]"}`}>
           {image && !imgFailed ? (
             <Image
               src={image}
               alt={product.title}
               fill
-              sizes={compact ? "(min-width: 1024px) 16vw, 45vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
-              className="object-contain p-5 mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+              sizes={compact ? "(min-width: 1024px) 16vw, 45vw" : "(min-width: 1024px) 25vw, 50vw"}
+              className={`object-contain mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.05] ${compact ? "p-3" : "p-3 sm:p-5"}`}
               onError={() => setImgFailed(true)}
             />
           ) : (
@@ -91,92 +90,75 @@ export default function ProductCard({ product, compact = false }: { product: Pro
           )}
         </Link>
 
-        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1.5">
-          {off > 0 ? (
-            <span className="rounded-full bg-sale px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">-{off}%</span>
+        <div className="absolute right-2 top-2 flex gap-1.5">
+          {!compact ? (
+            <div className={`hidden gap-1.5 sm:flex ${reveal}`}>
+              <button type="button" onClick={() => openQuickView(product)} className={action(false)} aria-label="Quick view" title="Quick view">
+                <Eye size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (toggleCompare(product) === "full") toast("You can compare up to 4 products.", "warning");
+                }}
+                className={action(comparing)}
+                aria-label={comparing ? "Remove from compare" : "Add to compare"}
+                aria-pressed={comparing}
+                title="Compare"
+              >
+                <GitCompareArrows size={14} />
+              </button>
+            </div>
           ) : null}
-          {condition && !compact ? (
-            <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ${CONDITION_STYLE[product.condition] ?? CONDITION_STYLE.Used}`}>
-              {condition}
-            </span>
-          ) : null}
-        </div>
-
-        <div
-          className={`absolute right-2.5 top-2.5 flex flex-col gap-1.5 transition-all duration-300 ${
-            touch ? "" : "translate-x-3 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
-          }`}
-        >
           <button
             type="button"
             onClick={() => toggle(product.id, product.title)}
-            className={action(favorited)}
+            className={`${action(favorited)} ${favorited ? "" : reveal}`}
             aria-label={favorited ? "Remove from wishlist" : "Save to wishlist"}
+            aria-pressed={favorited}
             title={favorited ? "Saved" : "Save"}
           >
             <Heart size={14} className={favorited ? "fill-current" : ""} />
           </button>
-          <button type="button" onClick={() => openQuickView(product)} className={action(false)} aria-label="Quick view" title="Quick view">
-            <Eye size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (toggleCompare(product) === "full") toast("You can compare up to 4 products.", "warning");
-            }}
-            className={action(comparing)}
-            aria-label={comparing ? "Remove from compare" : "Add to compare"}
-            aria-pressed={comparing}
-            title="Compare"
-          >
-            <GitCompareArrows size={14} />
-          </button>
         </div>
       </div>
 
-      {/* Body */}
-      <div className={`flex flex-1 flex-col px-2 pb-1.5 ${compact ? "pt-2.5" : "pt-3.5"}`}>
-        <p className="truncate text-[11px] font-bold uppercase tracking-[0.12em] text-[#0066ff]">
-          {product.brand?.name ?? product.category?.name ?? "Hardware"}
-        </p>
-        <h3 className={`mt-1 line-clamp-2 font-semibold leading-snug ${compact ? "text-[13px]" : "text-sm sm:text-[15px]"} ${dark ? "text-white" : "text-[#0b1220]"}`}>
-          <Link href={href} className="transition-colors hover:text-[#0066ff]">
-            {product.title}
+      <div className={`flex flex-1 flex-col ${compact ? "p-3" : "p-3 sm:p-4"}`}>
+        <h3 className={`line-clamp-2 font-semibold leading-snug tracking-normal ${compact ? "text-[13px]" : "text-[13px] sm:text-[15px]"} ${dark ? "text-white" : "text-[#0b1220]"}`}>
+          <Link href={href} title={product.title} className="transition-colors hover:text-[#0066ff]">
+            {shortTitle(product)}
           </Link>
         </h3>
-
-        {!compact ? (
-          <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
-            <span className="font-mono">SKU {product.sku}</span>
-            {showRating ? (
-              <span className="inline-flex items-center gap-0.5">
-                <Star size={11} className="fill-amber-400 text-amber-400" />
-                {product.rating.toFixed(1)} ({product.reviewCount})
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        <p className={`mt-1 truncate font-mono text-[11px] ${quiet}`}>{product.sku}</p>
 
         <div className="mt-auto pt-3">
-          <p className="flex items-center gap-1.5 text-[11px] font-medium">
-            <span className={`h-1.5 w-1.5 rounded-full ${inStock ? "bg-emerald-500" : "bg-amber-500"}`} />
-            <span className={inStock ? "text-emerald-600" : "text-amber-600"}>{inStock ? "In stock" : "Request quote"}</span>
+          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span className={`font-display font-bold leading-none tracking-tight ${compact ? "text-lg" : "text-lg sm:text-xl"} ${dark ? "text-white" : "text-[#0b1220]"}`}>
+              {formatMoney(product.price)}
+            </span>
+            {off > 0 && product.compareAtPrice ? (
+              <>
+                <span className={`text-xs line-through ${quiet}`}>{formatMoney(product.compareAtPrice)}</span>
+                {!compact ? <span className={`text-xs font-bold ${dark ? "text-[#ff8a8a]" : "text-sale"}`}>{off}% off</span> : null}
+              </>
+            ) : null}
           </p>
-          <div className="mt-1.5 flex items-end justify-between gap-2">
-            <div className="min-w-0">
-              <p className={`font-display font-bold leading-none ${compact ? "text-base" : "text-lg"} ${dark ? "text-white" : "text-[#0b1220]"}`}>
-                {formatMoney(product.price)}
-              </p>
-              {product.compareAtPrice && product.compareAtPrice > product.price ? (
-                <p className="mt-1 text-xs text-slate-400 line-through">{formatMoney(product.compareAtPrice)}</p>
-              ) : null}
-            </div>
-            <AddToCartButton
-              productId={product.id}
-              label="Add"
-              className="shrink-0 rounded-full bg-[#0066ff] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_16px_rgba(0,102,255,0.35)] transition hover:bg-[#0052cc] active:scale-95"
-            />
-          </div>
+          {!compact ? (
+            <p className={`mt-1.5 flex items-center gap-1.5 text-xs ${quiet}`}>
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${inStock ? "bg-emerald-500" : "bg-amber-500"}`} />
+              <span className="truncate">
+                {inStock ? "In stock" : "Request quote"}
+                {condition ? `, ${condition.toLowerCase()}` : ""}
+              </span>
+            </p>
+          ) : null}
+          <AddToCartButton
+            productId={product.id}
+            label="Add to cart"
+            className={`mt-3 flex w-full items-center justify-center rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors hover:bg-[#0066ff] hover:text-white ${
+              dark ? "bg-[#17305c] text-white" : "bg-[#e8f0fe] text-[#0052cc]"
+            }`}
+          />
         </div>
       </div>
     </article>
