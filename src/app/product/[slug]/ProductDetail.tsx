@@ -213,7 +213,19 @@ export default function ProductDetail({
           ))}
         </div>
         <div className="p-6 text-sm leading-relaxed md:p-8">
-          {tab === "description" ? <p className="max-w-3xl text-ink/85">{product.description}</p> : null}
+          {tab === "description" ? (
+            product.detailDescription?.trim() ? (
+              <div className="max-w-3xl space-y-3 text-ink/85">
+                {product.detailDescription.split(/\n{2,}/).map((para, i) => (
+                  <p key={i} className="whitespace-pre-line">
+                    {para.trim()}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="max-w-3xl text-ink/85">{product.description}</p>
+            )
+          ) : null}
           {tab === "specs" ? (
             <table className="w-full max-w-xl">
               <tbody>

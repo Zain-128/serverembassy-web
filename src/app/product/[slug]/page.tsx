@@ -15,22 +15,23 @@ export async function generateMetadata({
   const product = await getProductBySlug(slug).catch(() => null);
   if (!product || !product.published) return {};
 
-  const description = productMetaDescription(product);
+  const description = product.metaDescription?.trim() || productMetaDescription(product);
+  const title = product.metaTitle?.trim() || product.title;
   const image = productImageUrl(product);
 
   return {
-    title: product.title,
+    title,
     description,
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
       type: "website",
-      title: product.title,
+      title,
       description,
       ...(image ? { images: [{ url: image }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
-      title: product.title,
+      title,
       description,
       ...(image ? { images: [image] } : {}),
     },

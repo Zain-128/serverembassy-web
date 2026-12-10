@@ -49,6 +49,10 @@ export type Product = {
   rating: number;
   reviewCount: number;
   description: string;
+  /** Long write-up for the product page; empty when not written yet. */
+  detailDescription?: string;
+  metaTitle?: string;
+  metaDescription?: string;
   features: string[];
   specs: SpecRow[];
   featured: boolean;

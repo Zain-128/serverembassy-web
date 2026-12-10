@@ -19,6 +19,9 @@ type ApiProduct = {
   condition?: string;
   warranty?: string;
   description?: string;
+  detailDescription?: string;
+  metaTitle?: string;
+  metaDescription?: string;
   features?: string[];
   specs?: Array<{ label: string; value: string }>;
   featured?: boolean;
@@ -65,6 +68,9 @@ export function mapProduct(p: ApiProduct): Product {
     rating: 0,
     reviewCount: 0,
     description: p.description ?? "",
+    detailDescription: p.detailDescription ?? "",
+    metaTitle: p.metaTitle ?? "",
+    metaDescription: p.metaDescription ?? "",
     features: p.features ?? [],
     specs: p.specs ?? [],
     featured: p.featured ?? false,
