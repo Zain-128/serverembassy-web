@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     // /white was an unlinked duplicate of the homepage.
     return [
+      // www is a duplicate host: send every path (query kept) to the bare domain.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.powerlinedevices.com" }],
+        destination: "https://powerlinedevices.com/:path*",
+        permanent: true,
+      },
       { source: "/white", destination: "/", permanent: true },
       // Duplicate categories merged into their group (API scripts/clean-catalog).
       { source: "/shop/memory-classification", destination: "/shop/memory", permanent: true },

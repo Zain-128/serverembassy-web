@@ -10,7 +10,10 @@ export function getSiteUrl() {
   try {
     const parsed = new URL(url);
     if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return url.replace(/\/$/, "");
+      // The bare domain is the only canonical host; never emit www. URLs even
+      // if NEXT_PUBLIC_SITE_URL is set to the www host.
+      const host = parsed.host.replace(/^www\./i, "");
+      return `${parsed.protocol}//${host}${parsed.pathname}`.replace(/\/$/, "");
     }
   } catch {
     // Ignore malformed NEXT_PUBLIC_SITE_URL and use canonical domain
@@ -52,6 +55,7 @@ export function productJsonLd(product: Product) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.title,
+    url: absoluteUrl(`/product/${product.slug}`),
     sku: product.sku,
     mpn: product.mpn || product.sku,
     description: productMetaDescription(product),
