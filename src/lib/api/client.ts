@@ -8,6 +8,11 @@ export class ApiError extends Error {
   }
 }
 
+/** True only when the API says the thing does not exist (not for timeouts or 5xx). */
+export function isNotFoundError(e: unknown): boolean {
+  return e instanceof ApiError && (e.status === 404 || e.status === 410);
+}
+
 export async function apiGet<T>(url: string, init?: RequestInit): Promise<T> {
   const isServer = typeof window === "undefined";
   const res = await fetch(url, {

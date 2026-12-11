@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ShopCatalog from "@/components/ShopCatalog";
 import { ProductGridSkeleton } from "@/components/Skeleton";
+import { isNotFoundError } from "@/lib/api/client";
 import { getCategoryBySlug, getProducts } from "@/lib/api/store";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { categoryFallbackMeta, categorySeo } from "@/lib/seoKeywords";
@@ -41,8 +42,10 @@ export default async function CategoryPage({
   let cat;
   try {
     cat = await getCategoryBySlug(category);
-  } catch {
-    notFound();
+  } catch (e) {
+    // Same rule as product pages: 404 only for a category the API says is gone.
+    if (isNotFoundError(e)) notFound();
+    throw e;
   }
 
   const initialData = await getProducts({ category: cat.slug, limit: 24 }).catch(() => undefined);

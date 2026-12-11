@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { isNotFoundError } from "@/lib/api/client";
 import { getProductBySlug, getProducts } from "@/lib/api/store";
 import { breadcrumbJsonLd, productImageUrl, productJsonLd, productMetaDescription } from "@/lib/seo";
 import ProductDetail from "./ProductDetail";
@@ -47,8 +48,11 @@ export default async function ProductPage({
   let product;
   try {
     product = await getProductBySlug(slug);
-  } catch {
-    notFound();
+  } catch (e) {
+    // 404 only when the API confirms the product is gone. A slow or failing API
+    // must not tell Google the page is dead: rethrow so it gets a 5xx and retries.
+    if (isNotFoundError(e)) notFound();
+    throw e;
   }
   if (!product.published) notFound();
 
