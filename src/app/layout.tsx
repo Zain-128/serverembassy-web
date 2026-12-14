@@ -96,12 +96,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         {/* Live AI Hardware & RFQ Concierge Widget */}
         <script
-          src="https://agent-studio-blush.vercel.app/widget.js"
+          src="https://agent.72-61-112-158.sslip.io/widget.js"
           data-agent-id="agent-powerline-concierge"
           data-business-id="biz-powerline"
-          data-host="https://agent-studio-blush.vercel.app"
+          data-host="https://agent.72-61-112-158.sslip.io"
           data-color="#0066ff"
           data-position="bottom-right"
+          data-mobile-bottom="calc(76px + env(safe-area-inset-bottom))"
           defer
         />
       </body>
