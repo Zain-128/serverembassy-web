@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { storeApi } from "@/lib/api/config";
+import { orderReceiptUrl } from "@/lib/api/orderReceipt";
 import { apiGet } from "@/lib/api/client";
 
 function getCorsHeaders(req: NextRequest) {
@@ -90,8 +90,8 @@ export async function GET(req: NextRequest) {
   // 2. Query real backend order
   try {
     const receiptRes = await Promise.race([
-      apiGet<any>(storeApi(`/orders/${encodeURIComponent(cleanId)}/receipt`)),
-      new Promise<null>((r) => setTimeout(() => r(null), 800)),
+      apiGet<any>(orderReceiptUrl(cleanId)),
+      new Promise<null>((r) => setTimeout(() => r(null), 3000)),
     ]);
 
     if (!receiptRes || (!receiptRes.order && !receiptRes.orderNumber)) {
