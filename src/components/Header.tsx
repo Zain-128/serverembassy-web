@@ -135,7 +135,7 @@ const mainNavItems: NavItem[] = [
       { name: "Third-Party Hardware Support (TPM)", href: "/contact?subject=TPM+Support", desc: "Multi-vendor post-warranty hardware maintenance", icon: ShieldCheck },
       { name: "Custom Maintenance Quotes", href: "/contact?subject=Maintenance+Quote", desc: "Tailored enterprise SLAs & hardware spares", icon: Wrench },
       { name: "Data Center Asset Buyback", href: "/contact?subject=Buyback", desc: "Monetize decommissioned IT equipment", icon: Zap },
-      { name: "30-Day Hardware Replacement Warranty", href: "/policies/returns", desc: "Certified hardware replacement & return coverage", icon: ShieldCheck },
+      { name: "30-Day Hardware Replacement Warranty", href: "/policies/warranty", desc: "Certified hardware replacement & return coverage", icon: ShieldCheck },
     ],
   },
   { label: "Contact", href: "/contact", hasDropdown: false, catSlug: "" },

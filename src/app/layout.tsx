@@ -70,6 +70,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       postalCode: "32804",
       addressCountry: "US",
     },
+    // Official profiles: helps search engines and AI assistants tie mentions to this business.
+    sameAs: [STORE_CONTACT.social.facebook, STORE_CONTACT.social.instagram],
   };
 
   return (

@@ -61,6 +61,7 @@ export default async function sitemap({
       { path: "/policies/terms-of-service", priority: 0.3 },
       { path: "/policies/shipping", priority: 0.3 },
       { path: "/policies/returns", priority: 0.3 },
+      { path: "/policies/warranty", priority: 0.3 },
     ];
     return [
       ...staticEntries.map(({ path, priority }) => ({

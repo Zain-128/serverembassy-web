@@ -19,6 +19,8 @@ const POLICY_DESCRIPTIONS: Record<string, string> = {
     "Terms of Service for buying enterprise servers, storage and networking hardware from Power Line Devices: orders, quotes, pricing, payment and liability.",
   terms:
     "Terms of Service for buying enterprise servers, storage and networking hardware from Power Line Devices: orders, quotes, pricing, payment and liability.",
+  warranty:
+    "Power Line Devices warranty: certified refurbished and used hardware carries a 30-day replacement warranty; new parts carry a 1-year manufacturer warranty.",
   "privacy-policy":
     "How Power Line Devices collects, uses and protects customer and order information. We do not sell, rent or trade your personal information.",
 };
@@ -156,6 +158,25 @@ A carrier tracking number is generated and sent to your order email address as s
 
 ## Custom Shipping Inquiries
 If you have special shipping instructions, dock delivery requirements, or international shipping inquiries, please contact our support desk directly at (321) 788-5899 or email info@powerlinedevices.com before placing your order.`,
+  },
+  warranty: {
+    title: "Warranty Policy",
+    body: `## Certified Refurbished & Used Hardware: 30-Day Replacement Warranty
+Certified refurbished and used hardware includes a 30-day hardware replacement warranty from the date of confirmed delivery. If a component fails under normal operating conditions within 30 days of delivery, our support team will replace the unit or issue a refund.
+
+## New Parts: 1-Year Manufacturer Warranty
+New parts carry a 1-year manufacturer warranty.
+
+## How to Make a Warranty Claim
+- Contact customer support with your order number, the part number and a short description of the fault.
+- We will issue a Return Merchandise Authorization (RMA) number. Items returned without an RMA number cannot be accepted.
+- For verified defective hardware, Power Line Devices covers return shipping and provides a prepaid return label.
+
+## Returns
+For returns that are not warranty claims, see our Return Policy: a 30-day return window from the date of confirmed delivery, with an RMA number required.
+
+## Contact
+To start a warranty claim, call (321) 788-5899 or email info@powerlinedevices.com.`,
   },
   returns: {
     title: "Return Policy",

@@ -227,6 +227,7 @@ export default function Footer() {
               { href: "/policies/terms-of-service", label: "Terms of Service" },
               { href: "/policies/shipping", label: "Shipping" },
               { href: "/policies/returns", label: "Returns" },
+              { href: "/policies/warranty", label: "Warranty" },
               { href: "/rma", label: "RMA Request" },
               { href: "/configurator", label: "Server Configurator" },
               { href: "/b2b-procurement", label: "B2B Procurement" },

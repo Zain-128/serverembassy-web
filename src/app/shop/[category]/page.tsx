@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ShopCatalog from "@/components/ShopCatalog";
 import { ProductGridSkeleton } from "@/components/Skeleton";
 import { getCategoryBySlug, getProducts } from "@/lib/api/store";
+import { loadOr404 } from "@/lib/api/loadOr404";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { categoryFallbackMeta, categorySeo } from "@/lib/seoKeywords";
 
@@ -38,12 +38,8 @@ export default async function CategoryPage({
   params: Promise<{ category: string }>;
 }) {
   const { category } = await params;
-  let cat;
-  try {
-    cat = await getCategoryBySlug(category);
-  } catch {
-    notFound();
-  }
+  // 404 only if the category really doesn't exist; API hiccups become a temporary 5xx.
+  const cat = await loadOr404(() => getCategoryBySlug(category));
 
   const initialData = await getProducts({ category: cat.slug, limit: 24 }).catch(() => undefined);
 

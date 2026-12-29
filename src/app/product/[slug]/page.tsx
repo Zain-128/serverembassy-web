@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/api/store";
+import { loadOr404 } from "@/lib/api/loadOr404";
 import { breadcrumbJsonLd, productImageUrl, productJsonLd, productMetaDescription } from "@/lib/seo";
 import ProductDetail from "./ProductDetail";
 
@@ -44,12 +45,8 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  let product;
-  try {
-    product = await getProductBySlug(slug);
-  } catch {
-    notFound();
-  }
+  // 404 only if the product really doesn't exist; API hiccups become a temporary 5xx.
+  const product = await loadOr404(() => getProductBySlug(slug));
   if (!product.published) notFound();
 
   const relatedRes = await getProducts({
