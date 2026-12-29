@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { TextField } from "@/components/ui/fields";
 import { useCreateQuoteMutation } from "@/store/storeApi";
+import { trackLead } from "@/lib/analytics";
 
 interface BulkInquiryProps {
   productTitle?: string;
@@ -37,6 +38,7 @@ export default function BulkInquiryForm({ productTitle, sku, className = "" }: B
         message: `Bulk Quote Request for ${productTitle ?? "Product"} (SKU: ${sku ?? "N/A"}) - Quantity: ${formData.quantity}`,
       }).unwrap();
 
+      trackLead("bulk_inquiry", { part_number: sku || undefined });
       setSubmitted(true);
     } catch (err: unknown) {
       console.error("Bulk inquiry submission failed:", err);

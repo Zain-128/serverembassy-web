@@ -38,6 +38,7 @@ import { useToast } from "@/components/Toast";
 import { SelectField, TextField } from "@/components/ui/fields";
 import { StateBox } from "@/components/ui/States";
 import PageBanner from "@/components/ui/PageBanner";
+import { gaItem, track } from "@/lib/analytics";
 import CheckoutSteps from "@/components/ui/CheckoutSteps";
 
 const SHIPPING_COUNTRIES = [
@@ -163,6 +164,18 @@ function CheckoutForm() {
     },
     [city, country, fetchShippingRates, lines, postalCode, residential, stateCode, streetAddress],
   );
+
+  // GA4: begin_checkout once per visit to the checkout with items in the cart.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || lines.length === 0) return;
+    checkoutTracked.current = true;
+    track("begin_checkout", {
+      currency: "USD",
+      value: subtotal,
+      items: lines.map(({ product, qty }) => gaItem(product, qty)),
+    });
+  }, [lines, subtotal]);
 
   // Auto-calculate shipping rates when ZIP / country / cart changes
   useEffect(() => {
@@ -323,6 +336,16 @@ function CheckoutForm() {
         items: lines.map(({ product, qty }) => ({ productId: product.id, qty })),
       }).unwrap();
 
+      track("purchase", {
+        transaction_id: order.orderNumber,
+        currency: "USD",
+        value: order.total,
+        tax: order.tax,
+        shipping: order.shippingCost,
+        coupon: discount > 0 ? coupon.trim().toUpperCase() : undefined,
+        payment_type: method === "stripe" ? "card" : "wire",
+        items: lines.map(({ product, qty }) => gaItem(product, qty)),
+      });
       setBookedOrder(order);
       setOrderNumber(order.orderNumber);
       clear();

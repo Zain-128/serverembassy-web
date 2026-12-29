@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from "./index";
 import { useGetProductsByIdsQuery, useGetSettingsQuery } from "./storeApi";
 import { STORE_CONTACT } from "@/lib/constants/contact";
 import type { Product } from "@/types/store";
+import { gaItem, track } from "@/lib/analytics";
 
 const FALLBACK_SETTINGS = {
   freeShippingThreshold: 199,
@@ -28,8 +29,11 @@ export function useCart() {
   const { data: products = [] } = useGetProductsByIdsQuery(ids, { skip: ids.length === 0 });
 
   const add = useCallback(
-    (productId: string, qty = 1) => {
+    (productId: string, qty = 1, product?: Product) => {
       dispatch(addItem({ productId, qty }));
+      track("add_to_cart", product
+        ? { currency: "USD", value: product.price * qty, items: [gaItem(product, qty)] }
+        : { items: [{ item_id: productId, quantity: qty }] });
     },
     [dispatch],
   );

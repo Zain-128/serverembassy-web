@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { useCreateQuoteMutation } from "@/store/storeApi";
 import { useToast } from "@/components/Toast";
 import { TextField, TextareaField } from "@/components/ui/fields";
+import { trackLead } from "@/lib/analytics";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,6 +35,7 @@ export default function QuoteForm() {
         message: String(fd.get("message") ?? "") || undefined,
       }).unwrap();
       event.currentTarget.reset();
+      trackLead("quote");
       toast("Quote request submitted! Our team will follow up shortly.", "success");
     } catch {
       toast("Could not submit quote. Is the API running?", "error");

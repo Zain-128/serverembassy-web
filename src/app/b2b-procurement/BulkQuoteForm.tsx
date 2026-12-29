@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { SelectField, TextField, TextareaField } from "@/components/ui/fields";
 import { useCreateQuoteMutation } from "@/store/storeApi";
 import { useToast } from "@/components/Toast";
+import { trackLead } from "@/lib/analytics";
 
 const TIMELINES = ["As soon as possible", "Within 2 weeks", "Within 30 days", "Planning / budgeting"];
 
@@ -39,6 +40,7 @@ export default function BulkQuoteForm() {
           get("notes"),
         ].join("\n"),
       }).unwrap();
+      trackLead("b2b_bulk_quote", { line_items: lines.length });
       setSent(true);
     } catch {
       toast("We couldn't send your quote request. Please try again or email us.", "error");

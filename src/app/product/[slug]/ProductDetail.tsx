@@ -36,7 +36,7 @@ export default function ProductDetail({
   const setQtyClamped = (n: number) => setQty(Math.min(99, Math.max(1, n)));
 
   const handleBuyNow = () => {
-    add(product.id, qty);
+    add(product.id, qty, product);
     router.push("/checkout");
   };
 
@@ -153,7 +153,7 @@ export default function ProductDetail({
                 <Plus size={15} />
               </button>
             </div>
-            <AddToCartButton productId={product.id} label="Add to Cart" className="btn btn-primary" onAdd={() => {}} qty={qty} />
+            <AddToCartButton productId={product.id} product={product} label="Add to Cart" className="btn btn-primary" onAdd={() => {}} qty={qty} />
             <button type="button" className="btn btn-dark" onClick={handleBuyNow}>
               Buy Now
             </button>
@@ -278,4 +278,4 @@ export default function ProductDetail({
       ) : null}
     </div>
   );
-}
+}

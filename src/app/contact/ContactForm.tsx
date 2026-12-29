@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCreateContactMutation } from "@/store/storeApi";
 import { useToast } from "@/components/Toast";
 import { TextField, TextareaField } from "@/components/ui/fields";
+import { trackLead } from "@/lib/analytics";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -52,6 +53,7 @@ export default function ContactForm() {
       setEmail("");
       setSubject("");
       setMessage("");
+      trackLead("contact");
       toast("Message sent! We'll get back to you shortly.", "success");
     } catch {
       toast("Could not send message. Please try again.", "error");

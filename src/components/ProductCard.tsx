@@ -164,6 +164,7 @@ export default function ProductCard({ product, compact = false }: { product: Pro
           </p>
           <AddToCartButton
             productId={product.id}
+            product={product}
             label="Add to cart"
             iconOnly
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0066ff] text-white transition hover:scale-105 hover:bg-[#0052cc] active:scale-95"

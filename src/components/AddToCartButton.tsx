@@ -4,9 +4,11 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/cart";
+import type { Product } from "@/types/store";
 
 export default function AddToCartButton({
   productId,
+  product,
   label = "Add to Cart",
   className = "btn btn-primary px-3 py-2 text-sm",
   qty = 1,
@@ -14,6 +16,8 @@ export default function AddToCartButton({
   iconOnly = false,
 }: {
   productId: string;
+  /** Optional: lets analytics record the part number, brand and price. */
+  product?: Product;
   label?: string;
   className?: string;
   qty?: number;
@@ -31,7 +35,7 @@ export default function AddToCartButton({
       aria-label={iconOnly ? (added ? "Added to cart" : label) : undefined}
       title={iconOnly ? label : undefined}
       onClick={() => {
-        add(productId, qty);
+        add(productId, qty, product);
         onAdd?.();
         setAdded(true);
         window.setTimeout(() => setAdded(false), 1400);
@@ -57,4 +61,4 @@ export default function AddToCartButton({
       </AnimatePresence>
     </button>
   );
-}
+}

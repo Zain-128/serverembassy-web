@@ -115,6 +115,7 @@ export default function QuickViewModal() {
               <div className="mt-auto flex flex-wrap gap-3 pt-6">
                 <AddToCartButton
                   productId={product.id}
+                  product={product}
                   label="Add to cart"
                   className="flex-1 rounded-full bg-[#0066ff] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0052cc]"
                 />

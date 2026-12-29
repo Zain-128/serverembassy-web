@@ -151,6 +151,7 @@ export default function CompareTray() {
                           </Link>
                           <AddToCartButton
                             productId={p.id}
+                            product={p}
                             label="Add to cart"
                             className="mt-3 w-full rounded-full bg-[#0066ff] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0052cc]"
                           />
