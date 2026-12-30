@@ -89,7 +89,7 @@ type PaymentMethodId = PaymentOption["id"];
 function CheckoutForm() {
   const stripe = useStripe();
   const elements = useElements();
-  const { lines, subtotal, shipping, tax, clear } = useCart();
+  const { lines, subtotal, shipping, settings, clear } = useCart();
   const loggedInCustomer = useAppSelector((s) => s.auth.customer);
   const customerId = loggedInCustomer?.id;
   const router = useRouter();
@@ -126,7 +126,15 @@ function CheckoutForm() {
   const selectedRate: ShippingRateOption | undefined =
     shippingQuote?.rates.find((r) => r.code === selectedRateCode) ?? shippingQuote?.rates[0];
   const effectiveShipping = selectedRate ? selectedRate.amount : shipping;
-  const finalTotal = Math.max(0, subtotal + effectiveShipping + tax - discount);
+  // Taxed after the discount, as the server does.
+  const orderTax = Math.max(0, subtotal - discount) * settings.taxRate;
+  const totalSig = `${lines.map((l) => `${l.product.id}:${l.qty}`).join(",")}|${selectedRate?.code}|${effectiveShipping}|${discount}|${subtotal}`;
+  // The server's total, when it differed from ours for this same cart; the buyer sees it before paying.
+  const [serverTotal, setServerTotal] = useState<{ sig: string; amount: number } | null>(null);
+  const finalTotal =
+    serverTotal?.sig === totalSig ? serverTotal.amount : Math.max(0, subtotal + effectiveShipping + orderTax - discount);
+  // A payment that went through while its order did not (lost connection): the next try uses it instead of charging again.
+  const paidIntentRef = useRef<string | undefined>(undefined);
 
   const calculateShipping = useCallback(
     async (force = false) => {
@@ -243,9 +251,11 @@ function CheckoutForm() {
     setProcessing(true);
 
     try {
-      let paymentIntentId: string | undefined = undefined;
+      let paymentIntentId = paidIntentRef.current;
+      const orderItems = lines.map(({ product, qty }) => ({ productId: product.id, qty }));
+      const couponCode = discount > 0 ? coupon.trim() : undefined;
 
-      if (method === "stripe") {
+      if (method === "stripe" && !paymentIntentId) {
         if (!stripe || !elements) {
           toast("Stripe is still initializing. Please try again in a moment.", "error");
           setProcessing(false);
@@ -263,6 +273,10 @@ function CheckoutForm() {
         const intentRes = await createPaymentIntent({
           amount: finalTotal,
           currency: "usd",
+          items: orderItems,
+          couponCode,
+          shippingMethodCode: selectedRate?.code,
+          shippingAddress: address,
           metadata: {
             email,
             customerName: `${firstName} ${lastName}`.trim(),
@@ -272,6 +286,14 @@ function CheckoutForm() {
 
         if (!intentRes.clientSecret) {
           throw new Error("Unable to initialize secure payment intent.");
+        }
+
+        // The card is charged the server's total: never one the buyer has not seen.
+        const amount = intentRes.amount ?? finalTotal;
+        if (Math.abs(amount - finalTotal) >= 0.01) {
+          setServerTotal({ sig: totalSig, amount });
+          toast(`Your order total is now ${formatMoney(amount)}. Please review it and press Pay again. Your card has not been charged.`, "error");
+          return;
         }
 
         // 2. Confirm card payment directly with Stripe
@@ -306,12 +328,13 @@ function CheckoutForm() {
         }
 
         paymentIntentId = confirmResult.paymentIntent.id;
+        paidIntentRef.current = paymentIntentId;
       }
 
       // 3. Create verified order in API
       const order = await createOrder({
         email,
-        paymentMethod: method === "stripe" ? "card" : "wire",
+        paymentMethod: paymentIntentId ? "card" : "wire",
         paymentIntentId,
         shippingMethodCode: selectedRate?.code,
         billingAddress: address,
@@ -319,18 +342,21 @@ function CheckoutForm() {
         customerId,
         createAccount: loggedInCustomer ? undefined : createAccount,
         password: accountPassword.trim() || undefined,
-        couponCode: discount > 0 ? coupon.trim() : undefined,
-        items: lines.map(({ product, qty }) => ({ productId: product.id, qty })),
+        couponCode,
+        items: orderItems,
       }).unwrap();
+      paidIntentRef.current = undefined;
 
       setBookedOrder(order);
       setOrderNumber(order.orderNumber);
       clear();
 
       toast(
-        method === "wire"
+        !paymentIntentId
           ? "Order placed! Pro-forma wire invoice generated."
-          : "Payment successful! Order confirmed.",
+          : order.paymentStatus === "paid"
+            ? "Payment successful! Order confirmed."
+            : "Order placed! We are confirming your payment.",
         "success",
       );
     } catch (e: unknown) {
@@ -341,7 +367,13 @@ function CheckoutForm() {
           : e instanceof Error
             ? e.message
             : "Checkout failed. Please verify your details.";
-      toast(message, "error");
+      if (/refunded/i.test(message)) paidIntentRef.current = undefined;
+      toast(
+        paidIntentRef.current
+          ? "Your payment went through, but we could not finish your order. Please press the button again: your card will not be charged twice."
+          : message,
+        "error",
+      );
     } finally {
       setProcessing(false);
     }
@@ -850,7 +882,7 @@ function CheckoutForm() {
             </div>
             <div className="flex justify-between">
               <span className="text-muted">Estimated Tax</span>
-              <span>{formatMoney(tax)}</span>
+              <span>{formatMoney(orderTax)}</span>
             </div>
             {discount > 0 ? (
               <div className="flex justify-between text-green-600">

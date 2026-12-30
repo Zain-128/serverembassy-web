@@ -162,8 +162,13 @@ export const storeApi = createApi({
       query: (body) => ({ url: "/checkout", method: "POST", body }),
     }),
     createPaymentIntent: builder.mutation<
-      { clientSecret: string; paymentIntentId: string; publishableKey?: string },
-      { amount: number; currency?: string; metadata?: Record<string, string> }
+      /** `amount` is the total the server worked out from the cart: what the card is charged. */
+      { clientSecret: string; paymentIntentId: string; publishableKey?: string; amount?: number },
+      Pick<CheckoutPayload, "items" | "couponCode" | "shippingMethodCode" | "shippingAddress"> & {
+        amount: number;
+        currency?: string;
+        metadata?: Record<string, string>;
+      }
     >({
       query: (body) => ({ url: "/create-payment-intent", method: "POST", body }),
     }),

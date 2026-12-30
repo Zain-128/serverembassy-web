@@ -182,7 +182,7 @@ export type Invite = {
 
 export type InviteLeaderboardEntry = {
   id: string;
+  /** Shortened by the API ("Alex C."): the leaderboard is public. */
   fullName: string;
-  email: string;
   inviteCount: number;
 };
